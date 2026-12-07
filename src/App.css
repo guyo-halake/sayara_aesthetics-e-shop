@@ -407,7 +407,6 @@ body {
   background-blend-mode: multiply;
 }
 
-.hero-brand-overlay,
 .product-brand-overlay,
 .image-brand-overlay {
   position: absolute;
@@ -421,12 +420,6 @@ body {
   line-height: 1.25;
   white-space: nowrap;
   pointer-events: none;
-}
-
-.hero-brand-overlay {
-  padding-inline: 4px;
-  font-size: 1.3rem;
-  text-align: center;
 }
 
 .product-brand-overlay {
@@ -4680,4 +4673,19 @@ body {
 .header .nav-open-btn,
 .sidebar {
   display: none;
+}
+
+.collection-card .has-bg-image,
+.banner-card .has-bg-image {
+  filter: brightness(0.7);
+}
+
+.collection-card > .card-text,
+.collection-card > .card-title,
+.collection-card > .btn-link,
+.banner-card > .card-subtitle,
+.banner-card > .card-title,
+.banner-card > .card-text {
+  color: #fff;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
 }
