@@ -164,27 +164,21 @@
             "title": "Feel good in",
             "highlight": "your skin.",
             "description": "Beauty and aesthetics that make taking care of yourself feel like the best part of the day.",
-            "image": "/assets/images/hero-banner-1.jpg",
-            "brandLabels": [
-              { "x": 55, "y": 31, "width": 105, "rotation": 0, "color": "#171615", "background": "#ffffff" },
-              { "x": 65, "y": 48, "width": 82, "rotation": 90, "color": "#171615", "background": "#ffffff" }
-            ]
+            "image": "/assets/images/hero-banner-1.jpg"
           },
           {
             "subtitle": "YOUR ROUTINE, YOUR WAY",
             "title": "Make room for",
             "highlight": "your glow.",
             "description": "Discover considered finds to make everyday care feel a little more special.",
-            "image": "/assets/images/hero-banner-2.jpg",
-            "brandLabels": [{ "x": 67, "y": 36, "width": 100, "rotation": 0, "color": "#171615", "background": "#ffffff" }]
+            "image": "/assets/images/hero-banner-2.jpg"
           },
           {
             "subtitle": "THE SAYARA EDIT",
             "title": "A softer kind",
             "highlight": "of self-care.",
             "description": "Find small ways to bring a little more care into the everyday.",
-            "image": "/assets/images/hero-banner-3.jpg",
-            "brandLabels": [{ "x": 63, "y": 50, "width": 76, "rotation": 0, "color": "#ffffff", "background": "#8c4c28" }]
+            "image": "/assets/images/hero-banner-3.jpg"
           }
         ]
       },
@@ -554,27 +548,21 @@
             "title": "Jisikie vizuri",
             "highlight": "kwenye ngozi yako.",
             "description": "Urembo na bidhaa zinazofanya kujitunza kuwa sehemu nzuri zaidi ya siku yako.",
-            "image": "/assets/images/hero-banner-1.jpg",
-            "brandLabels": [
-              { "x": 55, "y": 31, "width": 105, "rotation": 0, "color": "#171615", "background": "#ffffff" },
-              { "x": 65, "y": 48, "width": 82, "rotation": 90, "color": "#171615", "background": "#ffffff" }
-            ]
+            "image": "/assets/images/hero-banner-1.jpg"
           },
           {
             "subtitle": "UTARATIBU WAKO, JINSI UNAVYOPENDA",
             "title": "Tenga nafasi",
             "highlight": "kwa mng'ao wako.",
             "description": "Gundua bidhaa zilizochaguliwa kwa makini ili kufanya utunzaji wa kila siku uwe wa kipekee.",
-            "image": "/assets/images/hero-banner-2.jpg",
-            "brandLabels": [{ "x": 67, "y": 36, "width": 100, "rotation": 0, "color": "#171615", "background": "#ffffff" }]
+            "image": "/assets/images/hero-banner-2.jpg"
           },
           {
             "subtitle": "CHAGUO LA SAYARA",
             "title": "Jitunze kwa",
             "highlight": "namna yako.",
             "description": "Pata njia ndogo za kuongeza utunzaji katika maisha yako ya kila siku.",
-            "image": "/assets/images/hero-banner-3.jpg",
-            "brandLabels": [{ "x": 63, "y": 50, "width": 76, "rotation": 0, "color": "#ffffff", "background": "#8c4c28" }]
+            "image": "/assets/images/hero-banner-3.jpg"
           }
         ]
       },

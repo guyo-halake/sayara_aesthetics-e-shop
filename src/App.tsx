@@ -2637,23 +2637,6 @@ function App() {
                         <p className="hero-text">{slide.description}</p>
                         <a href="#shop" className="btn btn-primary">{content.hero.buttonLabel}</a>
                       </div>
-                      {slide.brandLabels.map((label, index) => (
-                        <span
-                          className="hero-brand-overlay"
-                          key={`${slide.title}-${index}`}
-                          style={{
-                            left: `${label.x}%`,
-                            top: `${label.y}%`,
-                            width: `${label.width}px`,
-                            color: label.color,
-                            backgroundColor: label.background,
-                            transform: `translate(-50%, -50%) rotate(${label.rotation}deg)`,
-                          }}
-                          aria-hidden="true"
-                        >
-                          {logoText}
-                        </span>
-                      ))}
                     </div>
                   </li>
                 ))}
