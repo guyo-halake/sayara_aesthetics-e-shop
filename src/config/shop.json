@@ -1,0 +1,872 @@
+{
+  "brand": {
+    "name": "Sayara Aesthetics",
+    "logoText": "Sayara",
+    "logoSubtext": "Aesthetics",
+    "logoImage": "",
+    "faviconInitial": "S",
+    "phone": "+254799576143",
+    "whatsappPhone": "+254799576143",
+    "email": "",
+    "copyrightYear": 2026
+  },
+  "currency": {
+    "code": "KES",
+    "locale": {
+      "en": "en-KE",
+      "sw": "sw-KE"
+    }
+  },
+  "theme": {
+    "fontFamily": "'Inter', sans-serif",
+    "headingFontFamily": "'Sora', sans-serif",
+    "defaultPalette": "beige",
+    "palettes": {
+      "pink": {
+        "--hoockers-green_20": "rgba(169, 77, 107, 0.2)",
+        "--pale-spring-bud": "#FFF9F5",
+        "--hoockers-green": "#A94D6B",
+        "--spanish-gray": "#A68E95",
+        "--light-gray": "#E6D6DB",
+        "--cultured-1": "#FFF9F5",
+        "--cultured-2": "#F8E8EC",
+        "--gray-web": "#705A61",
+        "--white_30": "rgba(255, 249, 245, 0.3)",
+        "--black_70": "rgba(73, 56, 61, 0.7)",
+        "--black_50": "rgba(73, 56, 61, 0.5)",
+        "--black_15": "rgba(73, 56, 61, 0.12)",
+        "--black_10": "rgba(73, 56, 61, 0.08)",
+        "--black_5": "rgba(73, 56, 61, 0.04)",
+        "--white": "#FFF9F5",
+        "--black": "#49383D",
+        "--sayara-blush": "#D889A0",
+        "--sayara-powder": "#F8E8EC",
+        "--sayara-petal": "#E9BFCB",
+        "--sayara-olive": "#A94D6B",
+        "--sayara-rosewood-dark": "#49383D",
+        "--sayara-success": "#567361",
+        "--sayara-warning": "#A5663F",
+        "--sayara-error": "#A34F54"
+      },
+      "beige": {
+        "--hoockers-green_20": "rgba(117, 79, 88, 0.18)",
+        "--pale-spring-bud": "#EAE2DC",
+        "--hoockers-green": "#754F58",
+        "--spanish-gray": "#968981",
+        "--light-gray": "#E2D7CC",
+        "--cultured-1": "#FCF9F5",
+        "--cultured-2": "#F0EBE7",
+        "--gray-web": "#766C66",
+        "--white_30": "rgba(252, 249, 245, 0.3)",
+        "--black_70": "rgba(52, 44, 42, 0.7)",
+        "--black_50": "rgba(52, 44, 42, 0.5)",
+        "--black_15": "rgba(52, 44, 42, 0.12)",
+        "--black_10": "rgba(52, 44, 42, 0.08)",
+        "--black_5": "rgba(52, 44, 42, 0.04)",
+        "--white": "#FCF9F5",
+        "--black": "#342C2A",
+        "--sayara-blush": "#D5A19C",
+        "--sayara-powder": "#FCF9F5",
+        "--sayara-petal": "#E2D7CC",
+        "--sayara-olive": "#777B65",
+        "--sayara-rosewood-dark": "#5D3F46",
+        "--sayara-success": "#567361",
+        "--sayara-warning": "#A5663F",
+        "--sayara-error": "#A34F54"
+      }
+    }
+  },
+  "settings": {
+    "defaultLanguage": "en",
+    "languageTags": {
+      "en": "en-KE",
+      "sw": "sw-KE"
+    },
+    "languages": [
+      { "code": "en", "label": "EN" },
+      { "code": "sw", "label": "SW" }
+    ]
+  },
+  "integrations": {
+    "whatsappBaseUrl": "https://wa.me/"
+  },
+  "social": {
+    "instagram": "https://www.instagram.com/sayara_aesthetics/",
+    "tiktok": "https://www.tiktok.com/@sayara_aesthetics",
+    "pinterest": "",
+    "facebook": ""
+  },
+  "assets": {
+    "paymentIcons": "/assets/images/pay.png"
+  },
+  "content": {
+    "en": {
+      "metadata": {
+        "title": "Beauty for your everyday",
+        "description": "Discover skincare and beauty essentials from Sayara Aesthetics."
+      },
+      "announcement": "Thoughtful beauty for your everyday",
+      "header": {
+        "searchPlaceholder": "Search products",
+        "language": "Choose language"
+      },
+      "settings": {
+        "language": "Language",
+        "currencyTitle": "Currency settings",
+        "currencyDescription": "Your store prices are displayed in this currency.",
+        "themeTitle": "Theme settings",
+        "themeDescription": "Choose the new pink identity or switch back to the original beige palette.",
+        "pinkPalette": "Pink & warm neutral",
+        "pinkPaletteDescription": "Warm ivory, powder and petal pink, rose and berry accents.",
+        "beigePalette": "Original beige",
+        "beigePaletteDescription": "The original warm beige-grey palette.",
+        "themeNote": "Your palette choice is saved on this device.",
+        "back": "Back to settings"
+      },
+      "accessibility": {
+        "openMenu": "Open menu",
+        "closeMenu": "Close menu",
+        "search": "Search",
+        "account": "Account",
+        "favorites": "Favorites",
+        "openCart": "Open shopping bag",
+        "closeCart": "Close shopping bag",
+        "addToCart": "Add to bag",
+        "toggleFavorite": "Toggle favorite",
+        "shareProduct": "Share product",
+        "backToTop": "Back to top",
+        "dismissNotice": "Dismiss notification",
+        "decreaseQuantity": "Decrease quantity",
+        "increaseQuantity": "Increase quantity"
+      },
+      "navigation": [
+        { "label": "Home", "href": "/" },
+        { "label": "Shop All", "href": "/products" },
+        { "label": "Skincare & Beauty", "href": "/products?category=skincare-beauty" },
+        { "label": "Scrubs & Nurse Finds", "href": "/products?category=scrubs-nurse" },
+        { "label": "Bestsellers", "href": "#shop" }
+      ],
+      "sections": {
+        "home": "Home",
+        "collections": "Collections",
+        "shop": "Shop Sayara Aesthetics products",
+        "affordable": "Shop selected products",
+        "promotions": "Featured collections",
+        "whyUs": "Why shop with Sayara Aesthetics",
+        "offer": "Special offer",
+        "discover": "Discover more"
+      },
+      "hero": {
+        "buttonLabel": "Shop Collections",
+        "slides": [
+          {
+            "subtitle": "A little self-love, delivered to your door.",
+            "title": "Feel good in",
+            "highlight": "your skin.",
+            "description": "Beauty and aesthetics that make taking care of yourself feel like the best part of the day.",
+            "image": "/assets/images/hero-banner-1.jpg"
+          },
+          {
+            "subtitle": "YOUR ROUTINE, YOUR WAY",
+            "title": "Make room for",
+            "highlight": "your glow.",
+            "description": "Discover considered finds to make everyday care feel a little more special.",
+            "image": "/assets/images/hero-banner-2.jpg"
+          },
+          {
+            "subtitle": "THE SAYARA EDIT",
+            "title": "A softer kind",
+            "highlight": "of self-care.",
+            "description": "Find small ways to bring a little more care into the everyday.",
+            "image": "/assets/images/hero-banner-3.jpg"
+          }
+        ]
+      },
+      "collections": [
+        {
+          "eyebrow": "NURSING & MED STUDENT ESSENTIALS",
+          "title": "Little things for long shifts",
+          "linkLabel": "Shop essentials",
+          "image": "/assets/images/collection-scrubs.jpg",
+          "href": "/products?category=scrubs-nurse"
+        },
+        {
+          "eyebrow": "SOMETHING NEW",
+          "title": "Meet your next favourite aesthetic",
+          "linkLabel": "Discover more",
+          "image": "/assets/images/collection-2.jpg",
+          "href": "#shop"
+        },
+        {
+          "eyebrow": "MADE FOR GIFTING",
+          "title": "A thoughtful treat",
+          "linkLabel": "Shop beauty sets",
+          "image": "/assets/images/collection-gifting.jpg",
+          "href": "#affordable"
+        }
+      ],
+      "shop": {
+        "bestSellersKicker": "THE SAYARA EDIT",
+        "bestSellersTitle": "Featured Products",
+        "loadingProducts": "Loading featured products...",
+        "productLoadError": "Couldn't load products from Supabase",
+        "noFeaturedProducts": "No featured products yet."
+      },
+      "catalog": {
+        "eyebrow": "THE SAYARA EDIT",
+        "title": "All products",
+        "description": "A thoughtful collection of little things to make your everyday feel lovely.",
+        "backHome": "Back to home",
+        "productsCount": "beautiful finds",
+        "searchPlaceholder": "Find your next favourite",
+        "categories": "Filter products by category",
+        "allCategories": "Everything",
+        "noResults": "No products found. Try another search or category."
+      },
+      "product": {
+        "breadcrumbLabel": "Breadcrumb",
+        "backToAll": "All products",
+        "viewDetails": "View product details",
+        "featuredLabel": "Featured favourite",
+        "gallery": "Product gallery",
+        "imageUnavailable": "Product photos aren't available yet.",
+        "imageTypes": {
+          "product": "Product",
+          "gallery": "Product angle",
+          "texture": "Texture",
+          "application": "Application",
+          "lifestyle": "Lifestyle",
+          "packaging": "Packaging"
+        },
+        "loadingDetails": "Gathering the little details...",
+        "detailsLoadError": "Some product details couldn't be loaded",
+        "previewNotice": "Preview item — verified product details are being prepared before launch.",
+        "category": "Category",
+        "specialPrice": "A little treat",
+        "inStock": "Ready to find a home",
+        "outOfStock": "Currently out of stock",
+        "addToBag": "Add to your bag",
+        "addToWishlist": "Add to wishlist",
+        "removeFromWishlist": "Saved to wishlist",
+        "wishlistTitle": "Your wishlist",
+        "wishlistDescription": "Keep the pieces you love close for later.",
+        "wishlistEmptyTitle": "Nothing saved just yet",
+        "wishlistEmptyDescription": "Tap the heart on a product you love and it will be waiting here.",
+        "askOnWhatsApp": "Ask us on WhatsApp",
+        "keyBenefit": "A little about it",
+        "skinType": "Made for",
+        "aboutProduct": "A little more about {product}",
+        "ingredients": "Ingredients",
+        "howToUse": "How to use",
+        "warnings": "A little note",
+        "ritual": "Your little ritual",
+        "ritualTitle": "A few mindful minutes, just for you",
+        "ritualDescription": "Simple steps to make this part of your everyday routine.",
+        "details": "Product details",
+        "pairsWith": "A thoughtful pairing",
+        "relatedProducts": "Complete your ritual",
+        "pairingDescription": "Curated companions selected for this product.",
+        "similarProducts": "More from this category",
+        "similarProductsDescription": "A few more finds from the same product category.",
+        "reviews": "Kind words",
+        "verifiedPurchase": "Verified purchase",
+        "customerPhoto": "Customer photo shared with permission",
+        "noReviews": "No reviews just yet. Check back after our first customers have shared their experience.",
+        "notFound": "We couldn't find that product."
+      },
+      "labels": {
+        "shopNow": "Shop now",
+        "shopAll": "Explore all",
+        "discoverMore": "Discover more",
+        "addToCart": "Add to cart",
+        "stockLimitReached": "This item is out of stock or you've reached the available quantity.",
+        "noResults": "No products match your search.",
+        "outOfFive": "out of five stars",
+        "reviews": "reviews"
+      },
+      "banners": [
+        {
+          "subtitle": "SAYARA BEAUTY",
+          "title": "Find your everyday ritual look",
+          "description": "A thoughtful edit of beauty and skincare essentials.",
+          "linkLabel": "Explore the collection",
+          "image": "/assets/images/banner-1.jpg",
+          "href": "#collection"
+        },
+        {
+          "subtitle": "A LITTLE MORE YOU",
+          "title": "Sayara Aesthetics",
+          "description": "Discover pretty charms, Stanley cups, scrubs, and lovely things for pretty girls.",
+          "linkLabel": "Shop now",
+          "image": "/assets/images/banner-2.jpg",
+          "href": "#shop",
+          "brandLabelOverlay": true
+        }
+      ],
+      "features": {
+        "title": "Why shop with Sayara?",
+        "items": [
+          {
+            "title": "Quality you can trust",
+            "description": "Carefully selected finds chosen with quality in mind.",
+            "icon": "quality"
+          },
+          {
+            "title": "Fast and secure shipping",
+            "description": "Your order is handled with care and delivered securely.",
+            "icon": "delivery"
+          },
+          {
+            "title": "Beauty and nurse finds together",
+            "description": "Browse skincare, beauty, scrubs, and nurse finds in one Sayara shop.",
+            "icon": "categories"
+          }
+        ]
+      },
+      "offer": {
+        "subtitle": "A SAYARA FAVOURITE",
+        "title": "A moment just for you",
+        "description": "Make space for a little care in your everyday routine.",
+        "discountLabel": "",
+        "endsAt": "",
+        "buttonLabel": "Explore this find",
+        "images": [
+          { "src": "/assets/images/offer-banner-1.jpg", "alt": "Beauty and skincare selection", "brandLabelOverlay": true },
+          { "src": "/assets/images/offer-banner-2.jpg", "alt": "Skincare products for an everyday ritual", "brandLabelOverlay": true }
+        ]
+      },
+      "blog": {
+        "title": "More to discover",
+        "items": [
+          { "title": "Find your favourite medical student and nurse essentials", "linkLabel": "Explore essentials", "href": "/products?category=scrubs-nurse", "image": "/assets/images/blog-1.jpg" },
+          { "title": "Little notes on self-care and beauty", "linkLabel": "Read our notes", "href": "/notes", "image": "/assets/images/blog-2.jpg" },
+          { "title": "A little about Sayara Aesthetics", "linkLabel": "Our story", "href": "/story", "image": "/assets/images/blog-3.jpg" }
+        ]
+      },
+      "footer": {
+        "companyTitle": "Sayara Aesthetics",
+        "storeDescription": "A little love goes a long way. Shop beauty and aesthetics for your everyday.",
+        "contactComingSoon": "Phone details coming soon",
+        "emailComingSoon": "Email details coming soon",
+        "whatsappLabel": "Chat with us on WhatsApp",
+        "linksTitle": "Shop and discover",
+        "links": [
+          { "label": "Shop beauty & aesthetics", "href": "/products" },
+          { "label": "Self-care notes", "href": "/notes" },
+          { "label": "Our story", "href": "/story" }
+        ],
+        "informationTitle": "Customer care",
+        "information": [
+          { "label": "Privacy Policy", "href": "/privacy" },
+          { "label": "Delivery Policy", "href": "/policies/delivery" },
+          { "label": "Shipping & returns", "href": "/policies/returns" },
+          { "label": "Terms of Service", "href": "/policies/terms" },
+          { "label": "Contact Sayara", "href": "#contact" }
+        ],
+        "socialLabels": {
+          "instagram": "Instagram",
+          "tiktok": "TikTok"
+        },
+        "newsletter": {
+          "title": "A little love in your inbox",
+          "description": "Be the first to hear when new beauty and aesthetics arrive.",
+          "emailLabel": "Email address",
+          "placeholder": "Your email address",
+          "submit": "Keep me posted",
+          "success": "You're on the list. We'll let you know when something lovely arrives.",
+          "alreadySubscribed": "You're already on the list.",
+          "unavailable": "Newsletter signup is unavailable right now.",
+          "failure": "We couldn't save your signup:"
+        },
+        "paymentMethods": "Available payment methods",
+        "copyright": "All rights reserved."
+      },
+      "cart": {
+        "title": "Your little bag ♡",
+        "subtitle": "YOUR SELECTION",
+        "addedTitle": "Added successfully",
+        "inBag": "In your bag",
+        "inBagCount": "{count} in your bag",
+        "cartPageTitle": "Your shopping bag",
+        "loadingBag": "Getting your bag ready...",
+        "empty": "Your bag is waiting for something lovely.",
+        "continueShopping": "Continue shopping",
+        "goToCheckout": "Go to checkout",
+        "completeYourRoutine": "Make it complete",
+        "recommendationsError": "Couldn't load product suggestions",
+        "quantity": "Quantity",
+        "subtotal": "Subtotal",
+        "removeItem": "Remove",
+        "saveForLater": "Save for later",
+        "deliveryNote": "Delivery is available across Kenya.",
+        "freeDeliveryRemaining": "You're {amount} away from free delivery!",
+        "freeDeliveryReached": "Lovely! You've unlocked free delivery.",
+        "deliveryFeeConfirmed": "Delivery fee will be confirmed before payment.",
+        "restoreError": "We couldn't restore your saved bag on this device.",
+        "saveError": "Your bag couldn't be saved on this device.",
+        "checkoutOnWhatsApp": "Continue on WhatsApp",
+        "whatsappNumberNeeded": "WhatsApp contact coming soon",
+        "whatsappGreeting": "Hello {store}, I'd like to order:"
+      },
+      "checkout": {
+        "title": "Almost yours",
+        "subtitle": "Just a few details before your little parcel is on its way.",
+        "information": "Your details",
+        "recipientTitle": "Who is this order for?",
+        "forMe": "For me",
+        "sendAsGift": "Send as a gift",
+        "receiverName": "Receiver name",
+        "receiverEmail": "Receiver email",
+        "receiverPhone": "Receiver phone",
+        "giftNote": "A personal note (optional)",
+        "giftNotes": [
+          "A little something, just for you.",
+          "Hope this makes your day a little brighter.",
+          "With love, from me to you."
+        ],
+        "delivery": "How should we get it to you?",
+        "deliveryForRecipient": "How should we get it to them?",
+        "fullName": "Full name",
+        "email": "Email address",
+        "phone": "Phone number",
+        "invalidPhone": "Enter a valid Kenyan mobile number, including the +254 country code.",
+        "homeDelivery": "Home delivery",
+        "pickup": "Pickup point",
+        "pickupMtaani": "Pickup Mtaani",
+        "superMetro": "Super Metro Delivery",
+        "lopha": "Lopha Delivery",
+        "uberBolt": "Uber / Bolt Send",
+        "unavailableNow": "Unavailable right now",
+        "pickupUnavailable": "Pickup service is unavailable right now. Please choose Home Delivery.",
+        "choosePickupProvider": "Choose a pickup service to see its availability.",
+        "county": "County",
+        "countyPlaceholder": "Search or choose a county",
+        "countySearchHint": "Search all 47 counties by typing.",
+        "invalidCounty": "Choose one of Kenya's 47 counties from the list.",
+        "town": "Town or city",
+        "address": "Apartment, building or house",
+        "chooseOnMap": "Find your location on a map",
+        "instructions": "Delivery instructions (optional)",
+        "giftRecipientRequired": "Add the receiver's name and an email address or phone number.",
+        "deliveryAcrossKenya": "Delivery available across Kenya",
+        "orderSummary": "Your order",
+        "receiptPreview": "Order preview",
+        "orderNumber": "Order number",
+        "orderNumberPending": "Assigned after confirmation · {format}",
+        "deliveryFee": "Delivery",
+        "deliveryToConfirm": "Confirmed before payment",
+        "total": "Total before delivery",
+        "continueToPayment": "Continue to payment",
+        "completeDetailsFirst": "Please complete your contact and delivery details first.",
+        "paymentTitle": "Choose how to pay",
+        "paymentSubtitle": "A secure little step and your order is on its way.",
+        "mpesa": "M-Pesa",
+        "mpesaDescription": "Pay securely with an M-Pesa prompt on your phone.",
+        "mpesaPhone": "M-Pesa phone number",
+        "card": "Debit or credit card",
+        "cardDescription": "Visa, Mastercard and other supported cards.",
+        "cashOnDelivery": "Pay on delivery",
+        "cashOnDeliveryDescription": "Pay when your order arrives, where available.",
+        "payNow": "Continue securely",
+        "sendStk": "Send STK",
+        "paymentNotConfigured": "Secure order and payment processing isn't configured yet. No payment has been started.",
+        "backToDetails": "Back to your details"
+      },
+      "messages": {
+        "addedToCart": "Added to your bag",
+        "addedFavorite": "Added to your favorites",
+        "removedFavorite": "Removed from your favorites",
+        "favoritesCount": "You have {count} saved favorites",
+        "favoritesSaveError": "Your wishlist couldn't be saved on this device.",
+        "accountComingSoon": "Customer accounts are coming soon",
+        "shareComingSoon": "Product sharing is coming soon",
+        "whatsappInquiry": "Hello {store}, I'd like to ask about {product}. Price: {price}.",
+        "whatsappProductImage": "Product image: {image}"
+      }
+    },
+    "sw": {
+      "metadata": {
+        "title": "Urembo wa kila siku",
+        "description": "Gundua bidhaa za utunzaji wa ngozi na urembo kutoka Sayara Aesthetics."
+      },
+      "announcement": "Urembo makini kwa siku zako za kila siku",
+      "header": {
+        "searchPlaceholder": "Tafuta bidhaa",
+        "language": "Chagua lugha"
+      },
+      "settings": {
+        "language": "Lugha",
+        "currencyTitle": "Mipangilio ya sarafu",
+        "currencyDescription": "Bei za duka zinaonyeshwa kwa sarafu hii.",
+        "themeTitle": "Mipangilio ya mandhari",
+        "themeDescription": "Chagua rangi mpya za waridi au urudi kwenye mandhari ya awali ya beige.",
+        "pinkPalette": "Waridi na rangi za joto",
+        "pinkPaletteDescription": "Ivory ya joto, waridi laini na petali, pamoja na rangi ya beri.",
+        "beigePalette": "Beige ya awali",
+        "beigePaletteDescription": "Mandhari ya awali ya beige na kijivu cha joto.",
+        "themeNote": "Chaguo lako la rangi limehifadhiwa kwenye kifaa hiki.",
+        "back": "Rudi kwenye mipangilio"
+      },
+      "accessibility": {
+        "openMenu": "Fungua menyu",
+        "closeMenu": "Funga menyu",
+        "search": "Tafuta",
+        "account": "Akaunti",
+        "favorites": "Vipendwa",
+        "openCart": "Fungua kikapu",
+        "closeCart": "Funga kikapu",
+        "addToCart": "Ongeza kwenye kikapu",
+        "toggleFavorite": "Badili hali ya kipendwa",
+        "shareProduct": "Shiriki bidhaa",
+        "backToTop": "Rudi juu",
+        "dismissNotice": "Funga taarifa",
+        "decreaseQuantity": "Punguza idadi",
+        "increaseQuantity": "Ongeza idadi"
+      },
+      "navigation": [
+        { "label": "Nyumbani", "href": "/" },
+        { "label": "Duka Zote", "href": "/products" },
+        { "label": "Utunzaji wa Ngozi na Urembo", "href": "/products?category=skincare-beauty" },
+        { "label": "Scrubs na Mahitaji ya Wauguzi", "href": "/products?category=scrubs-nurse" },
+        { "label": "Vinavyopendwa", "href": "#shop" }
+      ],
+      "sections": {
+        "home": "Nyumbani",
+        "collections": "Mikusanyiko",
+        "shop": "Nunua bidhaa za Sayara Aesthetics",
+        "affordable": "Nunua bidhaa zilizochaguliwa",
+        "promotions": "Mikusanyiko maalum",
+        "whyUs": "Kwa nini ununue Sayara Aesthetics",
+        "offer": "Ofa maalum",
+        "discover": "Gundua zaidi"
+      },
+      "hero": {
+        "buttonLabel": "Nunua Mkusanyiko",
+        "slides": [
+          {
+            "subtitle": "Kujipenda kidogo, kukufikishia mlangoni.",
+            "title": "Jisikie vizuri",
+            "highlight": "kwenye ngozi yako.",
+            "description": "Urembo na bidhaa zinazofanya kujitunza kuwa sehemu nzuri zaidi ya siku yako.",
+            "image": "/assets/images/hero-banner-1.jpg"
+          },
+          {
+            "subtitle": "UTARATIBU WAKO, JINSI UNAVYOPENDA",
+            "title": "Tenga nafasi",
+            "highlight": "kwa mng'ao wako.",
+            "description": "Gundua bidhaa zilizochaguliwa kwa makini ili kufanya utunzaji wa kila siku uwe wa kipekee.",
+            "image": "/assets/images/hero-banner-2.jpg"
+          },
+          {
+            "subtitle": "CHAGUO LA SAYARA",
+            "title": "Jitunze kwa",
+            "highlight": "namna yako.",
+            "description": "Pata njia ndogo za kuongeza utunzaji katika maisha yako ya kila siku.",
+            "image": "/assets/images/hero-banner-3.jpg"
+          }
+        ]
+      },
+      "collections": [
+        {
+          "eyebrow": "MAHITAJI YA WANAFUNZI WA UUGUZI NA TIBA",
+          "title": "Vitu vidogo kwa zamu ndefu",
+          "linkLabel": "Nunua mahitaji",
+          "image": "/assets/images/collection-scrubs.jpg",
+          "href": "/products?category=scrubs-nurse"
+        },
+        {
+          "eyebrow": "KITU KIPYA",
+          "title": "Kutana na kipendwa chako kipya cha urembo",
+          "linkLabel": "Gundua zaidi",
+          "image": "/assets/images/collection-2.jpg",
+          "href": "#shop"
+        },
+        {
+          "eyebrow": "ZAWADI YA MOYO",
+          "title": "Kitu kizuri cha kujipatia",
+          "linkLabel": "Nunua seti za urembo",
+          "image": "/assets/images/collection-gifting.jpg",
+          "href": "#affordable"
+        }
+      ],
+      "shop": {
+        "bestSellersKicker": "CHAGUO LA SAYARA",
+        "bestSellersTitle": "Bidhaa Zilizoangaziwa",
+        "loadingProducts": "Inapakia bidhaa zilizoangaziwa...",
+        "productLoadError": "Imeshindwa kupakia bidhaa kutoka Supabase",
+        "noFeaturedProducts": "Bado hakuna bidhaa zilizoangaziwa."
+      },
+      "catalog": {
+        "eyebrow": "CHAGUO LA SAYARA",
+        "title": "Bidhaa zote",
+        "description": "Mkusanyiko uliochaguliwa kwa makini ili kufanya siku zako ziwe nzuri zaidi.",
+        "backHome": "Rudi nyumbani",
+        "productsCount": "vitu vizuri",
+        "searchPlaceholder": "Tafuta kipendwa chako",
+        "categories": "Chuja bidhaa kwa aina",
+        "allCategories": "Zote",
+        "noResults": "Hakuna bidhaa zilizopatikana. Jaribu utafutaji au aina nyingine."
+      },
+      "product": {
+        "breadcrumbLabel": "Breadcrumb",
+        "backToAll": "Bidhaa zote",
+        "viewDetails": "Tazama maelezo ya bidhaa",
+        "featuredLabel": "Kipendwa maalum",
+        "gallery": "Picha za bidhaa",
+        "imageUnavailable": "Picha za bidhaa hazipatikani kwa sasa.",
+        "imageTypes": {
+          "product": "Bidhaa",
+          "gallery": "Mwonekano mwingine",
+          "texture": "Umbile",
+          "application": "Matumizi",
+          "lifestyle": "Mtindo wa maisha",
+          "packaging": "Kifungashio"
+        },
+        "loadingDetails": "Tunapakia maelezo ya bidhaa...",
+        "detailsLoadError": "Baadhi ya maelezo ya bidhaa hayajapakiwa",
+        "previewNotice": "Bidhaa ya majaribio — maelezo yaliyothibitishwa yanaandaliwa kabla ya uzinduzi.",
+        "category": "Aina ya bidhaa",
+        "specialPrice": "Bei maalum",
+        "inStock": "Inapatikana",
+        "outOfStock": "Imeisha kwa sasa",
+        "addToBag": "Ongeza kwenye kikapu",
+        "addToWishlist": "Hifadhi kwenye vipendwa",
+        "removeFromWishlist": "Imehifadhiwa kwenye vipendwa",
+        "wishlistTitle": "Vipendwa vyako",
+        "wishlistDescription": "Hifadhi bidhaa unazopenda ili uzipate baadaye.",
+        "wishlistEmptyTitle": "Bado hujahifadhi bidhaa",
+        "wishlistEmptyDescription": "Bonyeza moyo kwenye bidhaa unayoipenda ili ionekane hapa.",
+        "askOnWhatsApp": "Uliza kupitia WhatsApp",
+        "keyBenefit": "Kuhusu bidhaa hii",
+        "skinType": "Inafaa kwa",
+        "aboutProduct": "Maelezo zaidi kuhusu {product}",
+        "ingredients": "Viambato",
+        "howToUse": "Jinsi ya kutumia",
+        "warnings": "Taarifa muhimu",
+        "ritual": "Utaratibu wako wa kujitunza",
+        "ritualTitle": "Dakika chache za kujitunza",
+        "ritualDescription": "Hatua rahisi za kujumuisha bidhaa hii katika utaratibu wako wa kila siku.",
+        "details": "Maelezo ya bidhaa",
+        "pairsWith": "Zimechaguliwa kwa makini",
+        "relatedProducts": "Kamilisha utaratibu wako",
+        "pairingDescription": "Bidhaa hizi zimechaguliwa kuendana na bidhaa hii.",
+        "similarProducts": "Bidhaa zaidi za aina hii",
+        "similarProductsDescription": "Gundua bidhaa nyingine katika aina hii.",
+        "reviews": "Maoni ya wateja",
+        "verifiedPurchase": "Ununuzi umethibitishwa",
+        "customerPhoto": "Picha ya mteja iliyoshirikiwa kwa ruhusa",
+        "noReviews": "Bado hakuna maoni. Tazama tena baada ya wateja wetu kushiriki uzoefu wao.",
+        "notFound": "Bidhaa hii haikupatikana."
+      },
+      "labels": {
+        "shopNow": "Nunua sasa",
+        "shopAll": "Tazama vyote",
+        "discoverMore": "Gundua zaidi",
+        "addToCart": "Ongeza kwenye kikapu",
+        "stockLimitReached": "Bidhaa hii imeisha au umefikia idadi iliyopo.",
+        "noResults": "Hakuna bidhaa zinazolingana na utafutaji wako.",
+        "outOfFive": "kati ya nyota tano",
+        "reviews": "maoni"
+      },
+      "banners": [
+        {
+          "subtitle": "SAYARA BEAUTY",
+          "title": "Pata mwonekano wa utaratibu wako wa kila siku",
+          "description": "Chaguo la bidhaa za urembo na utunzaji wa ngozi lililochaguliwa kwa makini.",
+          "linkLabel": "Gundua mkusanyiko",
+          "image": "/assets/images/banner-1.jpg",
+          "href": "#collection"
+        },
+        {
+          "subtitle": "JITUNZE KWA NAMNA YAKO",
+          "title": "Sayara Aesthetics",
+          "description": "Gundua hereni nzuri, vikombe vya Stanley, scrubs, na vitu vizuri kwa wasichana wazuri.",
+          "linkLabel": "Nunua sasa",
+          "image": "/assets/images/banner-2.jpg",
+          "href": "#shop",
+          "brandLabelOverlay": true
+        }
+      ],
+      "features": {
+        "title": "Kwa nini ununue Sayara?",
+        "items": [
+          {
+            "title": "Ubora unaoweza kuamini",
+            "description": "Bidhaa zilizochaguliwa kwa uangalifu na kuzingatia ubora.",
+            "icon": "quality"
+          },
+          {
+            "title": "Usafirishaji wa haraka na salama",
+            "description": "Oda yako inashughulikiwa kwa uangalifu na kusafirishwa kwa usalama.",
+            "icon": "delivery"
+          },
+          {
+            "title": "Urembo na mahitaji ya wauguzi pamoja",
+            "description": "Vinjari bidhaa za urembo, utunzaji wa ngozi, scrubs na mahitaji ya wauguzi katika duka moja la Sayara.",
+            "icon": "categories"
+          }
+        ]
+      },
+      "offer": {
+        "subtitle": "KIPENDWA CHA SAYARA",
+        "title": "Dakika ya kujitunza",
+        "description": "Tenga nafasi ya kujitunza katika utaratibu wako wa kila siku.",
+        "discountLabel": "",
+        "endsAt": "",
+        "buttonLabel": "Gundua bidhaa hii",
+        "images": [
+          { "src": "/assets/images/offer-banner-1.jpg", "alt": "Bidhaa za urembo na utunzaji wa ngozi", "brandLabelOverlay": true },
+          { "src": "/assets/images/offer-banner-2.jpg", "alt": "Bidhaa za utunzaji wa ngozi kwa utaratibu wa kila siku", "brandLabelOverlay": true }
+        ]
+      },
+      "blog": {
+        "title": "Mengine ya kugundua",
+        "items": [
+          { "title": "Mahitaji unayopenda ya wanafunzi wa udaktari na wauguzi", "linkLabel": "Gundua mahitaji", "href": "/products?category=scrubs-nurse", "image": "/assets/images/blog-1.jpg" },
+          { "title": "Vidokezo vidogo vya kujitunza na urembo", "linkLabel": "Soma vidokezo", "href": "/notes", "image": "/assets/images/blog-2.jpg" },
+          { "title": "Kidogo kuhusu Sayara Aesthetics", "linkLabel": "Hadithi yetu", "href": "/story", "image": "/assets/images/blog-3.jpg" }
+        ]
+      },
+      "footer": {
+        "companyTitle": "Sayara Aesthetics",
+        "storeDescription": "Upendo kidogo huleta furaha kubwa. Nunua bidhaa za urembo na kujitunza kila siku.",
+        "contactComingSoon": "Nambari ya simu itaongezwa",
+        "emailComingSoon": "Barua pepe itaongezwa",
+        "whatsappLabel": "Wasiliana nasi WhatsApp",
+        "linksTitle": "Nunua na ugundue",
+        "links": [
+          { "label": "Nunua urembo na bidhaa za kujitunza", "href": "/products" },
+          { "label": "Vidokezo vya kujitunza", "href": "/notes" },
+          { "label": "Hadithi yetu", "href": "/story" }
+        ],
+        "informationTitle": "Huduma kwa wateja",
+        "information": [
+          { "label": "Sera ya Faragha", "href": "/privacy" },
+          { "label": "Sera ya Usafirishaji", "href": "/policies/delivery" },
+          { "label": "Marejesho na Mabadiliko", "href": "/policies/returns" },
+          { "label": "Masharti ya Huduma", "href": "/policies/terms" },
+          { "label": "Wasiliana na Sayara", "href": "#contact" }
+        ],
+        "socialLabels": {
+          "instagram": "Instagram",
+          "tiktok": "TikTok"
+        },
+        "newsletter": {
+          "title": "Upendo kidogo kwenye kikasha chako",
+          "description": "Pata taarifa za kwanza bidhaa mpya za urembo zinapowasili.",
+          "emailLabel": "Barua pepe",
+          "placeholder": "Weka barua pepe yako",
+          "submit": "Nijulishe",
+          "success": "Umejiunga. Tutakujulisha bidhaa nzuri zitakapowasili.",
+          "alreadySubscribed": "Tayari umejiunga.",
+          "unavailable": "Usajili wa barua pepe haupatikani kwa sasa.",
+          "failure": "Imeshindwa kuhifadhi usajili wako:"
+        },
+        "paymentMethods": "Njia za malipo zinazopatikana",
+        "copyright": "Haki zote zimehifadhiwa."
+      },
+      "cart": {
+        "title": "Kikapu chako ♡",
+        "subtitle": "CHAGUO LAKO",
+        "addedTitle": "Imeongezwa kikapuni",
+        "inBag": "Kikapuni mwako",
+        "inBagCount": "{count} kwenye kikapu chako",
+        "cartPageTitle": "Kikapu chako cha ununuzi",
+        "loadingBag": "Tunatayarisha kikapu chako...",
+        "empty": "Kikapu chako kinasubiri kitu kizuri.",
+        "continueShopping": "Endelea kununua",
+        "goToCheckout": "Endelea kwenye malipo",
+        "completeYourRoutine": "Kamilisha oda yako",
+        "recommendationsError": "Imeshindwa kupakia mapendekezo ya bidhaa",
+        "quantity": "Idadi",
+        "subtotal": "Jumla ndogo",
+        "removeItem": "Ondoa",
+        "saveForLater": "Hifadhi kwa baadaye",
+        "deliveryNote": "Usafirishaji unapatikana kote Kenya.",
+        "freeDeliveryRemaining": "Ongeza {amount} upate usafirishaji bila malipo!",
+        "freeDeliveryReached": "Hongera! Umepata usafirishaji bila malipo.",
+        "deliveryFeeConfirmed": "Gharama ya usafirishaji itathibitishwa kabla ya malipo.",
+        "restoreError": "Imeshindwa kurejesha kikapu chako kwenye kifaa hiki.",
+        "saveError": "Imeshindwa kuhifadhi kikapu chako kwenye kifaa hiki.",
+        "checkoutOnWhatsApp": "Endelea kupitia WhatsApp",
+        "whatsappNumberNeeded": "Nambari ya WhatsApp itaongezwa",
+        "whatsappGreeting": "Habari {store}, ningependa kuagiza:"
+      },
+      "checkout": {
+        "title": "Karibu iwe yako",
+        "subtitle": "Maelezo machache tu kabla ya kifurushi chako kuanza safari.",
+        "information": "Maelezo yako",
+        "recipientTitle": "Oda hii ni ya nani?",
+        "forMe": "Yangu",
+        "sendAsGift": "Tuma kama zawadi",
+        "receiverName": "Jina la mpokeaji",
+        "receiverEmail": "Barua pepe ya mpokeaji",
+        "receiverPhone": "Simu ya mpokeaji",
+        "giftNote": "Ujumbe binafsi (si lazima)",
+        "giftNotes": [
+          "Kitu kidogo kwa ajili yako.",
+          "Natumaini hii itaufanya siku yako iwe nzuri zaidi.",
+          "Kwa upendo, kutoka kwangu kwako."
+        ],
+        "delivery": "Tukufikishie vipi?",
+        "deliveryForRecipient": "Tumfikishie vipi?",
+        "fullName": "Jina kamili",
+        "email": "Barua pepe",
+        "phone": "Nambari ya simu",
+        "invalidPhone": "Weka nambari halali ya simu ya Kenya, ikijumuisha msimbo wa nchi +254.",
+        "homeDelivery": "Usafirishaji nyumbani",
+        "pickup": "Sehemu ya kuchukua",
+        "pickupMtaani": "Pickup Mtaani",
+        "superMetro": "Super Metro Delivery",
+        "lopha": "Lopha Delivery",
+        "uberBolt": "Uber / Bolt Send",
+        "unavailableNow": "Haipatikani kwa sasa",
+        "pickupUnavailable": "Huduma hii ya kuchukua haipatikani kwa sasa. Tafadhali chagua usafirishaji nyumbani.",
+        "choosePickupProvider": "Chagua huduma ya kuchukua ili kuona upatikanaji wake.",
+        "county": "Kaunti",
+        "countyPlaceholder": "Tafuta au chagua kaunti",
+        "countySearchHint": "Andika kutafuta katika kaunti zote 47.",
+        "invalidCounty": "Chagua mojawapo ya kaunti 47 za Kenya kutoka kwenye orodha.",
+        "town": "Mji",
+        "address": "Fleti, jengo au nyumba",
+        "chooseOnMap": "Tafuta eneo lako kwenye ramani",
+        "instructions": "Maelekezo ya usafirishaji (si lazima)",
+        "giftRecipientRequired": "Weka jina la mpokeaji pamoja na barua pepe au nambari ya simu.",
+        "deliveryAcrossKenya": "Usafirishaji unapatikana kote Kenya",
+        "orderSummary": "Oda yako",
+        "receiptPreview": "Muhtasari wa oda",
+        "orderNumber": "Nambari ya oda",
+        "orderNumberPending": "Itatolewa oda ikithibitishwa · {format}",
+        "deliveryFee": "Usafirishaji",
+        "deliveryToConfirm": "Itathibitishwa kabla ya malipo",
+        "total": "Jumla kabla ya usafirishaji",
+        "continueToPayment": "Endelea kulipa",
+        "completeDetailsFirst": "Tafadhali jaza kwanza maelezo yako ya mawasiliano na usafirishaji.",
+        "paymentTitle": "Chagua njia ya kulipa",
+        "paymentSubtitle": "Hatua moja salama tu na oda yako itaanza safari.",
+        "mpesa": "M-Pesa",
+        "mpesaDescription": "Lipa kwa usalama kupitia ombi la M-Pesa kwenye simu yako.",
+        "mpesaPhone": "Nambari ya simu ya M-Pesa",
+        "card": "Kadi ya benki",
+        "cardDescription": "Visa, Mastercard na kadi nyingine zinazokubaliwa.",
+        "cashOnDelivery": "Lipa ukiletewa",
+        "cashOnDeliveryDescription": "Lipa oda yako itakapofika, pale huduma hii inapatikana.",
+        "payNow": "Endelea kwa usalama",
+        "sendStk": "Tuma ombi la STK",
+        "paymentNotConfigured": "Mfumo salama wa oda na malipo bado haujawekwa. Hakuna malipo yaliyoanzishwa.",
+        "backToDetails": "Rudi kwenye maelezo yako"
+      },
+      "messages": {
+        "addedToCart": "Imeongezwa kwenye kikapu chako",
+        "addedFavorite": "Imeongezwa kwenye vipendwa vyako",
+        "removedFavorite": "Imeondolewa kwenye vipendwa vyako",
+        "favoritesCount": "Una vipendwa {count}",
+        "favoritesSaveError": "Vipendwa vyako havikuweza kuhifadhiwa kwenye kifaa hiki.",
+        "accountComingSoon": "Akaunti za wateja zitaongezwa hivi karibuni",
+        "shareComingSoon": "Kushiriki bidhaa kutaongezwa hivi karibuni",
+        "whatsappInquiry": "Habari {store}, ningependa kuuliza kuhusu {product}. Bei: {price}.",
+        "whatsappProductImage": "Picha ya bidhaa: {image}"
+      }
+    }
+  }
+}

@@ -1,0 +1,83 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@400;500;600;700&display=swap');
+
+:root {
+  --ff-sora: 'Sora', sans-serif;
+}
+
+html {
+  min-width: 320px;
+}
+
+body {
+  min-width: 320px;
+}
+
+.logo-wordmark {
+  color: var(--black);
+  font-family: var(--ff-sora);
+  font-size: 2.8rem;
+  font-weight: var(--fw-700);
+  letter-spacing: -0.06em;
+  line-height: 1;
+}
+
+.logo-lockup {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+}
+
+.logo-subword {
+  margin-top: 2px;
+  color: var(--hoockers-green);
+  font-family: var(--ff-urbanist);
+  font-size: 0.82rem;
+  font-style: italic;
+  font-weight: var(--fw-600);
+  letter-spacing: 0.2em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.h1,
+.h2,
+.h3,
+.h2-large {
+  font-family: var(--ff-sora);
+  letter-spacing: -0.035em;
+}
+
+.h1 { font-weight: var(--fw-600); }
+
+.h2,
+.h3,
+.h2-large { font-weight: var(--fw-500); }
+
+.header-top .logo-wordmark {
+  font-size: 3.2rem;
+}
+
+.header-top .logo-subword {
+  font-size: 0.9rem;
+}
+
+.mobile-navbar .logo-wordmark,
+.footer-bottom .logo-wordmark {
+  font-size: 2rem;
+}
+
+.mobile-navbar .logo-subword,
+.footer-bottom .logo-subword {
+  font-size: 0.65rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
