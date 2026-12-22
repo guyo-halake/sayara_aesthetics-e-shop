@@ -7,7 +7,7 @@
     "faviconInitial": "S",
     "phone": "+254799576143",
     "whatsappPhone": "+254799576143",
-    "email": "",
+    "email": "sarahrashid1912@gmail.com",
     "copyrightYear": 2026
   },
   "currency": {
@@ -49,30 +49,73 @@
         "--sayara-error": "#A34F54"
       },
       "beige": {
-        "--hoockers-green_20": "rgba(117, 79, 88, 0.18)",
-        "--pale-spring-bud": "#EAE2DC",
-        "--hoockers-green": "#754F58",
-        "--spanish-gray": "#968981",
-        "--light-gray": "#E2D7CC",
-        "--cultured-1": "#FCF9F5",
-        "--cultured-2": "#F0EBE7",
-        "--gray-web": "#766C66",
+        "--hoockers-green_20": "rgba(29, 21, 23, 0.14)",
+        "--pale-spring-bud": "#F9E1DF",
+        "--hoockers-green": "#1D1517",
+        "--spanish-gray": "#7D6B6F",
+        "--light-gray": "#EBDCD3",
+        "--cultured-1": "#FFFAF7",
+        "--cultured-2": "#FAF0EB",
+        "--gray-web": "#6B5A5E",
         "--white_30": "rgba(252, 249, 245, 0.3)",
         "--black_70": "rgba(52, 44, 42, 0.7)",
         "--black_50": "rgba(52, 44, 42, 0.5)",
         "--black_15": "rgba(52, 44, 42, 0.12)",
         "--black_10": "rgba(52, 44, 42, 0.08)",
         "--black_5": "rgba(52, 44, 42, 0.04)",
-        "--white": "#FCF9F5",
-        "--black": "#342C2A",
-        "--sayara-blush": "#D5A19C",
-        "--sayara-powder": "#FCF9F5",
-        "--sayara-petal": "#E2D7CC",
+        "--white": "#FFFAF7",
+        "--black": "#1D1517",
+        "--sayara-blush": "#EFC4C6",
+        "--sayara-powder": "#FFFAF7",
+        "--sayara-petal": "#EBDCD3",
         "--sayara-olive": "#777B65",
-        "--sayara-rosewood-dark": "#5D3F46",
+        "--sayara-rosewood-dark": "#7C2741",
         "--sayara-success": "#567361",
         "--sayara-warning": "#A5663F",
         "--sayara-error": "#A34F54"
+      },
+      "theme1": {
+        "--hoockers-green_20": "rgba(58, 35, 41, 0.08)",
+        "--pale-spring-bud": "#FAF7F8",
+        "--hoockers-green": "#3A2329",
+        "--spanish-gray": "#6E5D62",
+        "--light-gray": "#EDE0E3",
+        "--cultured-1": "#FFFFFF",
+        "--cultured-2": "#F7EBEE",
+        "--gray-web": "#6E5D62",
+        "--white_30": "rgba(255, 255, 255, 0.3)",
+        "--black_70": "rgba(36, 27, 30, 0.7)",
+        "--black_50": "rgba(36, 27, 30, 0.5)",
+        "--black_15": "rgba(36, 27, 30, 0.12)",
+        "--black_10": "rgba(36, 27, 30, 0.08)",
+        "--black_5": "rgba(36, 27, 30, 0.04)",
+        "--white": "#FFFFFF",
+        "--black": "#241B1E",
+        "--sayara-blush": "#D18C9B",
+        "--sayara-powder": "#F7EBEE",
+        "--sayara-petal": "#EDE0E3",
+        "--sayara-olive": "#3A2329",
+        "--sayara-rosewood-dark": "#3A2329",
+        "--sayara-success": "#567361",
+        "--sayara-warning": "#A5663F",
+        "--sayara-error": "#A34F54",
+        "--bg-page": "#FAF7F8",
+        "--bg-surface": "#FFFFFF",
+        "--bg-hero-gradient": "linear-gradient(125deg, #F6E6E9 0%, #ECD5DA 55%, #E4C6CD 100%)",
+        "--text-primary": "#241B1E",
+        "--text-secondary": "#6E5D62",
+        "--accent-primary": "#3A2329",
+        "--accent-rose": "#D18C9B",
+        "--accent-rose-soft": "#F7EBEE",
+        "--border-subtle": "#EDE0E3",
+        "--font-display": "'Lora', Georgia, serif",
+        "--font-ui": "'Plus Jakarta Sans', -apple-system, sans-serif",
+        "--radius-hero": "24px",
+        "--radius-card": "14px",
+        "--radius-pill": "999px",
+        "--shadow-floating": "0 12px 32px rgba(58, 35, 41, 0.08)",
+        "--ease-smooth": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "--transition-theme1": "all 0.35s cubic-bezier(0.22, 1, 0.36, 1)"
       }
     }
   },
@@ -83,8 +126,14 @@
       "sw": "sw-KE"
     },
     "languages": [
-      { "code": "en", "label": "EN" },
-      { "code": "sw", "label": "SW" }
+      {
+        "code": "en",
+        "label": "EN"
+      },
+      {
+        "code": "sw",
+        "label": "SW"
+      }
     ]
   },
   "integrations": {
@@ -115,11 +164,14 @@
         "currencyTitle": "Currency settings",
         "currencyDescription": "Your store prices are displayed in this currency.",
         "themeTitle": "Theme settings",
-        "themeDescription": "Choose the new pink identity or switch back to the original beige palette.",
+        "themeDescription": "Choose the pink identity or return to Sayara Original.",
+        "useStoreTheme": "Use saved store theme",
         "pinkPalette": "Pink & warm neutral",
         "pinkPaletteDescription": "Warm ivory, powder and petal pink, rose and berry accents.",
-        "beigePalette": "Original beige",
-        "beigePaletteDescription": "The original warm beige-grey palette.",
+        "beigePalette": "Sayara Original",
+        "beigePaletteDescription": "The original warm beige palette with Inter text and Sora headings.",
+        "theme1Palette": "Sayara Theme 1",
+        "theme1PaletteDescription": "Editorial blush with a clean single-row header and rounded product cards.",
         "themeNote": "Your palette choice is saved on this device.",
         "back": "Back to settings"
       },
@@ -140,11 +192,26 @@
         "increaseQuantity": "Increase quantity"
       },
       "navigation": [
-        { "label": "Home", "href": "/" },
-        { "label": "Shop All", "href": "/products" },
-        { "label": "Skincare & Beauty", "href": "/products?category=skincare-beauty" },
-        { "label": "Scrubs & Nurse Finds", "href": "/products?category=scrubs-nurse" },
-        { "label": "Bestsellers", "href": "#shop" }
+        {
+          "label": "Home",
+          "href": "/"
+        },
+        {
+          "label": "Shop All",
+          "href": "/products"
+        },
+        {
+          "label": "Skincare & Beauty",
+          "href": "/products?category=skincare-beauty"
+        },
+        {
+          "label": "Scrubs & Nurse Finds",
+          "href": "/products?category=scrubs-nurse"
+        },
+        {
+          "label": "Bestsellers",
+          "href": "#shop"
+        }
       ],
       "sections": {
         "home": "Home",
@@ -179,6 +246,77 @@
             "highlight": "of self-care.",
             "description": "Find small ways to bring a little more care into the everyday.",
             "image": "/assets/images/hero-banner-3.jpg"
+          }
+        ]
+      },
+      "theme1": {
+        "announcement": "✨ Free delivery on orders over KES 3,500 • New cute drops every Friday ✨",
+        "eyebrow": "♡ Curated cute finds, delivered to your door.",
+        "headline": "Carry cute, feel unstoppable.",
+        "description": "Chic mini bags, aesthetic phone cases, and dainty accessories designed to elevate your daily look.",
+        "buttonLabel": "Shop New Drops",
+        "noRatings": "No ratings yet",
+        "previousProducts": "Previous products",
+        "nextProducts": "Next products",
+        "featuredBadge": "FEATURED",
+        "curatedBadge": "CURATED",
+        "imageNumberLabel": "Show image {current} of {total}",
+        "pageNumberLabel": "Page {current} of {total}",
+        "fullShopLabel": "Shop All Cute Finds",
+        "heroImage": "/assets/images/featured-tote-stanley-set.jpg",
+        "navigation": [
+          {
+            "label": "Home",
+            "href": "/"
+          },
+          {
+            "label": "Shop All",
+            "href": "/products"
+          },
+          {
+            "label": "Handbags & Totes",
+            "href": "/products?category=handbags-totes"
+          },
+          {
+            "label": "Phone Cases & Charms",
+            "href": "/products?category=phone-cases-charms"
+          },
+          {
+            "label": "Bestsellers",
+            "href": "#shop"
+          },
+          {
+            "label": "Gift Sets",
+            "href": "/products?category=curated-girly-sets"
+          }
+        ],
+        "spotlight": {
+          "title": "Mini Bags & Totes",
+          "description": "A little bag with a lot of personality.",
+          "image": "/assets/images/featured-coach-cherry-bag.jpg",
+          "href": "/products?category=handbags-totes"
+        },
+        "collections": [
+          {
+            "eyebrow": "EVERYDAY CHIC",
+            "title": "Mini Bags & Totes",
+            "linkLabel": "Shop bags",
+            "image": "/assets/images/featured-coach-cherry-bag.jpg",
+            "href": "/products?category=handbags-totes"
+          },
+          {
+            "eyebrow": "TECH AESTHETIC",
+            "title": "Phone Cases & Charms",
+            "linkLabel": "Shop accessories",
+            "image": "/assets/images/featured-tote-stanley-set.jpg",
+            "href": "/products?category=phone-cases-charms"
+          },
+          {
+            "eyebrow": "MADE FOR GIFTING",
+            "title": "Curated Girly Sets",
+            "linkLabel": "Shop bundles",
+            "image": "/assets/images/featured-gift-bags-roses.jpg",
+            "href": "/products?category=curated-girly-sets"
           }
         ]
       },
@@ -263,26 +401,27 @@
         "ritualTitle": "A few mindful minutes, just for you",
         "ritualDescription": "Simple steps to make this part of your everyday routine.",
         "details": "Product details",
-        "pairsWith": "A thoughtful pairing",
-        "relatedProducts": "Complete your ritual",
-        "pairingDescription": "Curated companions selected for this product.",
-        "similarProducts": "More from this category",
-        "similarProductsDescription": "A few more finds from the same product category.",
+        "pairsWith": "Goes well with",
+        "pairingDescription": "Pieces people use together with this one.",
         "reviews": "Kind words",
         "verifiedPurchase": "Verified purchase",
         "customerPhoto": "Customer photo shared with permission",
-        "noReviews": "No reviews just yet. Check back after our first customers have shared their experience.",
+        "noReviews": "No ratings yet",
+        "noCardReviews": "No reviews yet",
         "notFound": "We couldn't find that product."
       },
       "labels": {
         "shopNow": "Shop now",
         "shopAll": "Explore all",
         "discoverMore": "Discover more",
-        "addToCart": "Add to cart",
+        "addToCart": "Add to bag",
         "stockLimitReached": "This item is out of stock or you've reached the available quantity.",
         "noResults": "No products match your search.",
         "outOfFive": "out of five stars",
-        "reviews": "reviews"
+        "reviews": "reviews",
+        "previousProducts": "Previous products",
+        "nextProducts": "Next products",
+        "pageNumberLabel": "Page {current} of {total}"
       },
       "banners": [
         {
@@ -331,16 +470,39 @@
         "endsAt": "",
         "buttonLabel": "Explore this find",
         "images": [
-          { "src": "/assets/images/offer-banner-1.jpg", "alt": "Beauty and skincare selection", "brandLabelOverlay": true },
-          { "src": "/assets/images/offer-banner-2.jpg", "alt": "Skincare products for an everyday ritual", "brandLabelOverlay": true }
+          {
+            "src": "/assets/images/offer-banner-1.jpg",
+            "alt": "Beauty and skincare selection",
+            "brandLabelOverlay": true
+          },
+          {
+            "src": "/assets/images/offer-banner-2.jpg",
+            "alt": "Skincare products for an everyday ritual",
+            "brandLabelOverlay": true
+          }
         ]
       },
       "blog": {
         "title": "More to discover",
         "items": [
-          { "title": "Find your favourite medical student and nurse essentials", "linkLabel": "Explore essentials", "href": "/products?category=scrubs-nurse", "image": "/assets/images/blog-1.jpg" },
-          { "title": "Little notes on self-care and beauty", "linkLabel": "Read our notes", "href": "/notes", "image": "/assets/images/blog-2.jpg" },
-          { "title": "A little about Sayara Aesthetics", "linkLabel": "Our story", "href": "/story", "image": "/assets/images/blog-3.jpg" }
+          {
+            "title": "Find your favourite medical student and nurse essentials",
+            "linkLabel": "Explore essentials",
+            "href": "/products?category=scrubs-nurse",
+            "image": "/assets/images/blog-1.jpg"
+          },
+          {
+            "title": "Little notes on self-care and beauty",
+            "linkLabel": "Read our notes",
+            "href": "/notes",
+            "image": "/assets/images/blog-2.jpg"
+          },
+          {
+            "title": "A little about Sayara Aesthetics",
+            "linkLabel": "Our story",
+            "href": "/story",
+            "image": "/assets/images/blog-3.jpg"
+          }
         ]
       },
       "footer": {
@@ -351,17 +513,41 @@
         "whatsappLabel": "Chat with us on WhatsApp",
         "linksTitle": "Shop and discover",
         "links": [
-          { "label": "Shop beauty & aesthetics", "href": "/products" },
-          { "label": "Self-care notes", "href": "/notes" },
-          { "label": "Our story", "href": "/story" }
+          {
+            "label": "Shop beauty & aesthetics",
+            "href": "/products"
+          },
+          {
+            "label": "Nurse & medic finds",
+            "href": "/products?category=nurse-medic"
+          },
+          {
+            "label": "Our story",
+            "href": "/story"
+          }
         ],
         "informationTitle": "Customer care",
         "information": [
-          { "label": "Privacy Policy", "href": "/privacy" },
-          { "label": "Delivery Policy", "href": "/policies/delivery" },
-          { "label": "Shipping & returns", "href": "/policies/returns" },
-          { "label": "Terms of Service", "href": "/policies/terms" },
-          { "label": "Contact Sayara", "href": "#contact" }
+          {
+            "label": "Track your order",
+            "href": "/track"
+          },
+          {
+            "label": "Privacy policy",
+            "href": "/privacy"
+          },
+          {
+            "label": "Delivery policy",
+            "href": "/policies/delivery"
+          },
+          {
+            "label": "Shipping & returns",
+            "href": "/policies/returns"
+          },
+          {
+            "label": "Terms of service",
+            "href": "/policies/terms"
+          }
         ],
         "socialLabels": {
           "instagram": "Instagram",
@@ -406,18 +592,19 @@
         "saveError": "Your bag couldn't be saved on this device.",
         "checkoutOnWhatsApp": "Continue on WhatsApp",
         "whatsappNumberNeeded": "WhatsApp contact coming soon",
-        "whatsappGreeting": "Hello {store}, I'd like to order:"
+        "whatsappGreeting": "Hello {store}, I'd like to order:",
+        "viewBag": "View bag"
       },
       "checkout": {
-        "title": "Almost yours",
+        "title": "Almost yours, lovely ♡",
         "subtitle": "Just a few details before your little parcel is on its way.",
         "information": "Your details",
         "recipientTitle": "Who is this order for?",
         "forMe": "For me",
         "sendAsGift": "Send as a gift",
-        "receiverName": "Receiver name",
-        "receiverEmail": "Receiver email",
-        "receiverPhone": "Receiver phone",
+        "receiverName": "Preferred name on the gift",
+        "receiverEmail": "Receiver's email (optional)",
+        "receiverPhone": "Receiver's phone",
         "giftNote": "A personal note (optional)",
         "giftNotes": [
           "A little something, just for you.",
@@ -429,16 +616,10 @@
         "fullName": "Full name",
         "email": "Email address",
         "phone": "Phone number",
-        "invalidPhone": "Enter a valid Kenyan mobile number, including the +254 country code.",
+        "invalidPhone": "Enter a valid Kenyan mobile number, for example 0712 345 678.",
         "homeDelivery": "Home delivery",
         "pickup": "Pickup point",
-        "pickupMtaani": "Pickup Mtaani",
-        "superMetro": "Super Metro Delivery",
-        "lopha": "Lopha Delivery",
-        "uberBolt": "Uber / Bolt Send",
-        "unavailableNow": "Unavailable right now",
-        "pickupUnavailable": "Pickup service is unavailable right now. Please choose Home Delivery.",
-        "choosePickupProvider": "Choose a pickup service to see its availability.",
+        "choosePickupProvider": "Choose a pickup service.",
         "county": "County",
         "countyPlaceholder": "Search or choose a county",
         "countySearchHint": "Search all 47 counties by typing.",
@@ -447,30 +628,170 @@
         "address": "Apartment, building or house",
         "chooseOnMap": "Find your location on a map",
         "instructions": "Delivery instructions (optional)",
-        "giftRecipientRequired": "Add the receiver's name and an email address or phone number.",
+        "giftRecipientRequired": "Add the name for the gift and the receiver's phone number.",
         "deliveryAcrossKenya": "Delivery available across Kenya",
         "orderSummary": "Your order",
         "receiptPreview": "Order preview",
         "orderNumber": "Order number",
-        "orderNumberPending": "Assigned after confirmation · {format}",
         "deliveryFee": "Delivery",
-        "deliveryToConfirm": "Confirmed before payment",
-        "total": "Total before delivery",
+        "deliveryToConfirm": "We'll confirm the fee with you",
+        "total": "Total",
         "continueToPayment": "Continue to payment",
         "completeDetailsFirst": "Please complete your contact and delivery details first.",
         "paymentTitle": "Choose how to pay",
-        "paymentSubtitle": "A secure little step and your order is on its way.",
+        "paymentSubtitle": "Check your order, choose how to pay, and place it.",
         "mpesa": "M-Pesa",
-        "mpesaDescription": "Pay securely with an M-Pesa prompt on your phone.",
-        "mpesaPhone": "M-Pesa phone number",
-        "card": "Debit or credit card",
-        "cardDescription": "Visa, Mastercard and other supported cards.",
+        "mpesaDescription": "Place your order and we send a prompt to your phone. Enter your M-Pesa PIN.",
         "cashOnDelivery": "Pay on delivery",
         "cashOnDeliveryDescription": "Pay when your order arrives, where available.",
-        "payNow": "Continue securely",
-        "sendStk": "Send STK",
-        "paymentNotConfigured": "Secure order and payment processing isn't configured yet. No payment has been started.",
-        "backToDetails": "Back to your details"
+        "backToDetails": "Back to your details",
+        "pickupPoint": "Pickup point, stage or agent",
+        "placeOrder": "Place order",
+        "placingOrder": "Placing your order...",
+        "freeDelivery": "Free",
+        "orderErrors": {
+          "OUT_OF_STOCK": "Sorry, {product} no longer has enough stock. Update your bag and try again.",
+          "PRICE_CHANGED": "A price or delivery fee has just changed. Please check the new total and place your order again.",
+          "PRODUCT_UNAVAILABLE": "An item in your bag is no longer available. Please review your bag.",
+          "TOO_MANY_ORDERS": "You have several orders waiting for confirmation. Please contact us on WhatsApp.",
+          "INVALID_EMAIL": "Enter a valid email address.",
+          "other": "We couldn't place your order. Check your connection and try again. Trying again won't create a second order."
+        },
+        "payment": "Payment",
+        "homeDeliveryDescription": "To your door, anywhere in Kenya",
+        "pickupDescription": "Collect from an agent near you",
+        "card": "Bank card",
+        "cardDescription": "Enter your card details on Paystack's secure page and we'll charge you.",
+        "country": "Country",
+        "comingSoon": "coming soon",
+        "townPlaceholder": "Search or type your town or area",
+        "chooseCountyFirst": "Choose a county first",
+        "noMatch": "No match. Check the spelling.",
+        "stageName": "Exact stage name",
+        "stagePlaceholder": "For example: Kencom stage, Nairobi CBD",
+        "deliveryTime": "Preferred delivery time",
+        "deliveryWindows": [
+          "7 AM – 10 AM",
+          "11 AM – 2 PM",
+          "3 PM – 6 PM"
+        ],
+        "chooseDeliveryTime": "Choose a preferred delivery time.",
+        "riderContact": "Contact for the rider (optional)",
+        "mpesaPhone": "M-Pesa number for the prompt",
+        "mpesaPhoneCheck": "Is this the right number? You can change it to any Safaricom number.",
+        "cashOnDeliveryNote": "Pay {total} when your order arrives, where available. We save your order now as not paid yet.",
+        "placeAndPrompt": "Place order & send prompt",
+        "placeAndCard": "Place order & pay by card"
+      },
+      "order": {
+        "thankYou": "Order received, thank you ♡",
+        "thankYouText": "Save your order number. You can check progress here any time.",
+        "trackTitle": "Track your order",
+        "trackText": "Find your order and see where it is right now.",
+        "statusTitle": "Order progress",
+        "steps": [
+          "Order received",
+          "Confirmed",
+          "Packaging",
+          "On the way",
+          "Arrived"
+        ],
+        "cancelled": "This order was cancelled. Contact us if that looks wrong.",
+        "tracking": "Tracking",
+        "refresh": "Refresh status",
+        "payTitle": "Payment",
+        "till": "Till number (Buy Goods)",
+        "paybill": "Paybill number",
+        "account": "Account number",
+        "payName": "Name",
+        "amount": "Amount",
+        "feeNote": "We'll confirm your delivery fee separately.",
+        "codeLabel": "M-Pesa code from your SMS",
+        "codeSubmit": "Send code",
+        "codeReceived": "We have your M-Pesa code and will confirm your payment shortly.",
+        "codeInvalid": "That code doesn't look right. Copy it exactly from the M-Pesa SMS.",
+        "codeUsed": "That code has already been submitted.",
+        "payLater": "We'll contact you with M-Pesa payment details once we confirm your order. Please don't send money before then.",
+        "whatsapp": "Chat with us on WhatsApp",
+        "whatsappMessage": "Hello {store}, I've placed order {number}:",
+        "total": "Total",
+        "paid": "Paid",
+        "lookupTitle": "Find an order",
+        "lookupSubmit": "Find my order",
+        "notFound": "We couldn't find that order. Use the phone number from your order, with the order number or the full name you gave.",
+        "loadError": "Something went wrong. Check your connection and try again.",
+        "rateTitle": "How was it?",
+        "rateComment": "Tell us more (optional)",
+        "rateSubmit": "Send rating",
+        "rated": "Thank you for rating {product}",
+        "stepTexts": [
+          "We have your order. Our Sayara admin will confirm it shortly.",
+          "Your order has been received and confirmed by our Sayara admin.",
+          "We are packing your order with care.",
+          "Your order is on the way to {place}.",
+          "Your order has arrived. Enjoy it!"
+        ],
+        "failedDelivery": "The courier could not deliver your order. We will contact you, or message us now.",
+        "returned": "This order was returned to us. Message us if you need help.",
+        "lookupBy": "Order number or customer name",
+        "lookupPlaceholder": "SAYARA-0001-26 or Asha Wanjiru",
+        "lookupHelp": "Don't remember either? Contact us and we'll find it for you.",
+        "yourOrders": "Your orders",
+        "addToAccount": "Add to my account",
+        "loginToSave": "Sign in to keep this order in your account",
+        "mapTitle": "Where it's going",
+        "openMap": "Open in Google Maps",
+        "liveTracking": "Follow the courier live",
+        "updated": "Updates by itself every minute",
+        "call": "Call us",
+        "emailUs": "Email us",
+        "pay": {
+          "due": "To pay",
+          "phone": "M-Pesa number to charge",
+          "sendPrompt": "Send M-Pesa prompt",
+          "payCard": "Pay by card",
+          "secure": "Payments are handled securely by Paystack. We never see your PIN or card number.",
+          "checkPhone": "Check your phone",
+          "checkPhoneText": "We sent an M-Pesa prompt for {amount}. Enter your PIN to pay. This page updates by itself.",
+          "checkingCard": "Checking your card payment",
+          "checkingCardText": "This takes a few seconds.",
+          "tryAgain": "Didn't get it? Try again",
+          "paid": "Payment received. Thank you!",
+          "errors": {
+            "INVALID_PHONE": "Enter a valid M-Pesa number, for example 0712 345 678.",
+            "ALREADY_PAID": "This order is already paid.",
+            "TOO_MANY_PAYMENTS": "Too many tries. Wait 15 minutes, or message us on WhatsApp.",
+            "ORDER_NOT_FOUND": "We couldn't find this order. Refresh the page and try again.",
+            "PAYSTACK_REFUSED": "The payment could not start. Check the number, or pay another way.",
+            "NOT_CONFIGURED": "Online payment is not ready yet. We'll contact you with payment details.",
+            "FAILED": "The payment did not go through and you were not charged. You can try again.",
+            "NO_ANSWER": "We haven't seen your payment yet. If you already paid, it will show here in a few minutes. Otherwise try again.",
+            "OTHER": "Something went wrong. Check your connection and try again."
+          }
+        },
+        "payTill": "Or pay to our till yourself",
+        "printReceipt": "Print receipt",
+        "receipt": "Receipt",
+        "codDue": "Payment expected on delivery: {amount}",
+        "downloadReceipt": "Download receipt (PDF)",
+        "receiptOrder": "Order",
+        "receiptDate": "Date",
+        "receiptCustomerPhone": "Phone",
+        "receiptDeliverTo": "Delivery",
+        "receiptPayment": "Payment",
+        "receiptItem": "Item",
+        "receiptQty": "Qty",
+        "receiptPrice": "Price",
+        "receiptAmount": "Amount",
+        "receiptSubtotal": "Subtotal",
+        "receiptPaidAmount": "Paid",
+        "receiptBalance": "Balance due",
+        "receiptPaidStamp": "Paid in full",
+        "receiptDueStamp": "Pay {amount} on delivery",
+        "receiptAwaitingStamp": "Awaiting payment",
+        "receiptCancelledStamp": "Cancelled",
+        "receiptThanks": "Thank you for shopping with {shop}.",
+        "receiptFootnote": "Keep this receipt for your records. For any question about this order, contact us with the order number."
       },
       "messages": {
         "addedToCart": "Added to your bag",
@@ -499,11 +820,14 @@
         "currencyTitle": "Mipangilio ya sarafu",
         "currencyDescription": "Bei za duka zinaonyeshwa kwa sarafu hii.",
         "themeTitle": "Mipangilio ya mandhari",
-        "themeDescription": "Chagua rangi mpya za waridi au urudi kwenye mandhari ya awali ya beige.",
+        "themeDescription": "Chagua rangi za waridi au urudi kwenye Sayara Original.",
+        "useStoreTheme": "Tumia mandhari yaliyohifadhiwa ya duka",
         "pinkPalette": "Waridi na rangi za joto",
         "pinkPaletteDescription": "Ivory ya joto, waridi laini na petali, pamoja na rangi ya beri.",
-        "beigePalette": "Beige ya awali",
-        "beigePaletteDescription": "Mandhari ya awali ya beige na kijivu cha joto.",
+        "beigePalette": "Sayara Original",
+        "beigePaletteDescription": "Mandhari ya awali ya beige yenye maandishi ya Inter na vichwa vya Sora.",
+        "theme1Palette": "Sayara Theme 1",
+        "theme1PaletteDescription": "Mandhari ya waridi yenye upau safi wa urambazaji na kadi za bidhaa zenye pembe za mviringo.",
         "themeNote": "Chaguo lako la rangi limehifadhiwa kwenye kifaa hiki.",
         "back": "Rudi kwenye mipangilio"
       },
@@ -524,11 +848,26 @@
         "increaseQuantity": "Ongeza idadi"
       },
       "navigation": [
-        { "label": "Nyumbani", "href": "/" },
-        { "label": "Duka Zote", "href": "/products" },
-        { "label": "Utunzaji wa Ngozi na Urembo", "href": "/products?category=skincare-beauty" },
-        { "label": "Scrubs na Mahitaji ya Wauguzi", "href": "/products?category=scrubs-nurse" },
-        { "label": "Vinavyopendwa", "href": "#shop" }
+        {
+          "label": "Nyumbani",
+          "href": "/"
+        },
+        {
+          "label": "Duka Zote",
+          "href": "/products"
+        },
+        {
+          "label": "Utunzaji wa Ngozi na Urembo",
+          "href": "/products?category=skincare-beauty"
+        },
+        {
+          "label": "Scrubs na Mahitaji ya Wauguzi",
+          "href": "/products?category=scrubs-nurse"
+        },
+        {
+          "label": "Vinavyopendwa",
+          "href": "#shop"
+        }
       ],
       "sections": {
         "home": "Nyumbani",
@@ -563,6 +902,77 @@
             "highlight": "namna yako.",
             "description": "Pata njia ndogo za kuongeza utunzaji katika maisha yako ya kila siku.",
             "image": "/assets/images/hero-banner-3.jpg"
+          }
+        ]
+      },
+      "theme1": {
+        "announcement": "✨ Usafirishaji bila malipo kwa oda za zaidi ya KES 3,500 • Bidhaa mpya kila Ijumaa ✨",
+        "eyebrow": "♡ Vitu vya kupendeza vilivyochaguliwa, tukikufikishia mlangoni.",
+        "headline": "Beba kwa mtindo, jisikie jasiri.",
+        "description": "Mikoba midogo ya kuvutia, vifuniko vya simu na vifaa vidogo vya kuongeza mvuto wa kila siku.",
+        "buttonLabel": "Nunua Bidhaa Mpya",
+        "noRatings": "Bado hakuna ukadiriaji",
+        "previousProducts": "Bidhaa zilizotangulia",
+        "nextProducts": "Bidhaa zinazofuata",
+        "featuredBadge": "IMECHAGULIWA",
+        "curatedBadge": "VILIVYOTEULIWA",
+        "imageNumberLabel": "Onyesha picha ya {current} kati ya {total}",
+        "pageNumberLabel": "Ukurasa wa {current} kati ya {total}",
+        "fullShopLabel": "Nunua Vitu Vyote Vizuri",
+        "heroImage": "/assets/images/featured-tote-stanley-set.jpg",
+        "navigation": [
+          {
+            "label": "Nyumbani",
+            "href": "/"
+          },
+          {
+            "label": "Nunua Zote",
+            "href": "/products"
+          },
+          {
+            "label": "Mikoba na Tote",
+            "href": "/products?category=handbags-totes"
+          },
+          {
+            "label": "Vifuniko vya Simu na Charms",
+            "href": "/products?category=phone-cases-charms"
+          },
+          {
+            "label": "Vinavyopendwa",
+            "href": "#shop"
+          },
+          {
+            "label": "Seti za Zawadi",
+            "href": "/products?category=curated-girly-sets"
+          }
+        ],
+        "spotlight": {
+          "title": "Mikoba Midogo na Tote",
+          "description": "Mkoba mdogo wenye mvuto mkubwa.",
+          "image": "/assets/images/featured-coach-cherry-bag.jpg",
+          "href": "/products?category=handbags-totes"
+        },
+        "collections": [
+          {
+            "eyebrow": "MTINDO WA KILA SIKU",
+            "title": "Mikoba Midogo na Tote",
+            "linkLabel": "Nunua mikoba",
+            "image": "/assets/images/featured-coach-cherry-bag.jpg",
+            "href": "/products?category=handbags-totes"
+          },
+          {
+            "eyebrow": "VIFAA VYA KISASA",
+            "title": "Vifuniko vya Simu na Charms",
+            "linkLabel": "Nunua vifaa",
+            "image": "/assets/images/featured-tote-stanley-set.jpg",
+            "href": "/products?category=phone-cases-charms"
+          },
+          {
+            "eyebrow": "ZAWADI KWA WAPENDWA",
+            "title": "Seti za Zawadi Zilizochaguliwa",
+            "linkLabel": "Nunua seti",
+            "image": "/assets/images/featured-gift-bags-roses.jpg",
+            "href": "/products?category=curated-girly-sets"
           }
         ]
       },
@@ -647,15 +1057,13 @@
         "ritualTitle": "Dakika chache za kujitunza",
         "ritualDescription": "Hatua rahisi za kujumuisha bidhaa hii katika utaratibu wako wa kila siku.",
         "details": "Maelezo ya bidhaa",
-        "pairsWith": "Zimechaguliwa kwa makini",
-        "relatedProducts": "Kamilisha utaratibu wako",
-        "pairingDescription": "Bidhaa hizi zimechaguliwa kuendana na bidhaa hii.",
-        "similarProducts": "Bidhaa zaidi za aina hii",
-        "similarProductsDescription": "Gundua bidhaa nyingine katika aina hii.",
+        "pairsWith": "Inaendana na",
+        "pairingDescription": "Bidhaa zinazotumika pamoja na hii.",
         "reviews": "Maoni ya wateja",
         "verifiedPurchase": "Ununuzi umethibitishwa",
         "customerPhoto": "Picha ya mteja iliyoshirikiwa kwa ruhusa",
-        "noReviews": "Bado hakuna maoni. Tazama tena baada ya wateja wetu kushiriki uzoefu wao.",
+        "noReviews": "Bado haijakadiriwa",
+        "noCardReviews": "Bado hakuna maoni",
         "notFound": "Bidhaa hii haikupatikana."
       },
       "labels": {
@@ -666,7 +1074,10 @@
         "stockLimitReached": "Bidhaa hii imeisha au umefikia idadi iliyopo.",
         "noResults": "Hakuna bidhaa zinazolingana na utafutaji wako.",
         "outOfFive": "kati ya nyota tano",
-        "reviews": "maoni"
+        "reviews": "maoni",
+        "previousProducts": "Bidhaa zilizotangulia",
+        "nextProducts": "Bidhaa zinazofuata",
+        "pageNumberLabel": "Ukurasa wa {current} kati ya {total}"
       },
       "banners": [
         {
@@ -715,16 +1126,39 @@
         "endsAt": "",
         "buttonLabel": "Gundua bidhaa hii",
         "images": [
-          { "src": "/assets/images/offer-banner-1.jpg", "alt": "Bidhaa za urembo na utunzaji wa ngozi", "brandLabelOverlay": true },
-          { "src": "/assets/images/offer-banner-2.jpg", "alt": "Bidhaa za utunzaji wa ngozi kwa utaratibu wa kila siku", "brandLabelOverlay": true }
+          {
+            "src": "/assets/images/offer-banner-1.jpg",
+            "alt": "Bidhaa za urembo na utunzaji wa ngozi",
+            "brandLabelOverlay": true
+          },
+          {
+            "src": "/assets/images/offer-banner-2.jpg",
+            "alt": "Bidhaa za utunzaji wa ngozi kwa utaratibu wa kila siku",
+            "brandLabelOverlay": true
+          }
         ]
       },
       "blog": {
         "title": "Mengine ya kugundua",
         "items": [
-          { "title": "Mahitaji unayopenda ya wanafunzi wa udaktari na wauguzi", "linkLabel": "Gundua mahitaji", "href": "/products?category=scrubs-nurse", "image": "/assets/images/blog-1.jpg" },
-          { "title": "Vidokezo vidogo vya kujitunza na urembo", "linkLabel": "Soma vidokezo", "href": "/notes", "image": "/assets/images/blog-2.jpg" },
-          { "title": "Kidogo kuhusu Sayara Aesthetics", "linkLabel": "Hadithi yetu", "href": "/story", "image": "/assets/images/blog-3.jpg" }
+          {
+            "title": "Mahitaji unayopenda ya wanafunzi wa udaktari na wauguzi",
+            "linkLabel": "Gundua mahitaji",
+            "href": "/products?category=scrubs-nurse",
+            "image": "/assets/images/blog-1.jpg"
+          },
+          {
+            "title": "Vidokezo vidogo vya kujitunza na urembo",
+            "linkLabel": "Soma vidokezo",
+            "href": "/notes",
+            "image": "/assets/images/blog-2.jpg"
+          },
+          {
+            "title": "Kidogo kuhusu Sayara Aesthetics",
+            "linkLabel": "Hadithi yetu",
+            "href": "/story",
+            "image": "/assets/images/blog-3.jpg"
+          }
         ]
       },
       "footer": {
@@ -735,17 +1169,41 @@
         "whatsappLabel": "Wasiliana nasi WhatsApp",
         "linksTitle": "Nunua na ugundue",
         "links": [
-          { "label": "Nunua urembo na bidhaa za kujitunza", "href": "/products" },
-          { "label": "Vidokezo vya kujitunza", "href": "/notes" },
-          { "label": "Hadithi yetu", "href": "/story" }
+          {
+            "label": "Nunua urembo na bidhaa za kujitunza",
+            "href": "/products"
+          },
+          {
+            "label": "Wauguzi na madaktari",
+            "href": "/products?category=nurse-medic"
+          },
+          {
+            "label": "Hadithi yetu",
+            "href": "/story"
+          }
         ],
         "informationTitle": "Huduma kwa wateja",
         "information": [
-          { "label": "Sera ya Faragha", "href": "/privacy" },
-          { "label": "Sera ya Usafirishaji", "href": "/policies/delivery" },
-          { "label": "Marejesho na Mabadiliko", "href": "/policies/returns" },
-          { "label": "Masharti ya Huduma", "href": "/policies/terms" },
-          { "label": "Wasiliana na Sayara", "href": "#contact" }
+          {
+            "label": "Fuatilia oda yako",
+            "href": "/track"
+          },
+          {
+            "label": "Sera ya Faragha",
+            "href": "/privacy"
+          },
+          {
+            "label": "Sera ya Usafirishaji",
+            "href": "/policies/delivery"
+          },
+          {
+            "label": "Marejesho na Mabadiliko",
+            "href": "/policies/returns"
+          },
+          {
+            "label": "Masharti ya Huduma",
+            "href": "/policies/terms"
+          }
         ],
         "socialLabels": {
           "instagram": "Instagram",
@@ -790,17 +1248,18 @@
         "saveError": "Imeshindwa kuhifadhi kikapu chako kwenye kifaa hiki.",
         "checkoutOnWhatsApp": "Endelea kupitia WhatsApp",
         "whatsappNumberNeeded": "Nambari ya WhatsApp itaongezwa",
-        "whatsappGreeting": "Habari {store}, ningependa kuagiza:"
+        "whatsappGreeting": "Habari {store}, ningependa kuagiza:",
+        "viewBag": "Tazama kikapu"
       },
       "checkout": {
-        "title": "Karibu iwe yako",
+        "title": "Karibu iwe yako ♡",
         "subtitle": "Maelezo machache tu kabla ya kifurushi chako kuanza safari.",
         "information": "Maelezo yako",
         "recipientTitle": "Oda hii ni ya nani?",
         "forMe": "Yangu",
         "sendAsGift": "Tuma kama zawadi",
-        "receiverName": "Jina la mpokeaji",
-        "receiverEmail": "Barua pepe ya mpokeaji",
+        "receiverName": "Jina litakaloandikwa kwenye zawadi",
+        "receiverEmail": "Barua pepe ya mpokeaji (si lazima)",
         "receiverPhone": "Simu ya mpokeaji",
         "giftNote": "Ujumbe binafsi (si lazima)",
         "giftNotes": [
@@ -813,16 +1272,10 @@
         "fullName": "Jina kamili",
         "email": "Barua pepe",
         "phone": "Nambari ya simu",
-        "invalidPhone": "Weka nambari halali ya simu ya Kenya, ikijumuisha msimbo wa nchi +254.",
+        "invalidPhone": "Weka nambari halali ya simu ya Kenya, kwa mfano 0712 345 678.",
         "homeDelivery": "Usafirishaji nyumbani",
         "pickup": "Sehemu ya kuchukua",
-        "pickupMtaani": "Pickup Mtaani",
-        "superMetro": "Super Metro Delivery",
-        "lopha": "Lopha Delivery",
-        "uberBolt": "Uber / Bolt Send",
-        "unavailableNow": "Haipatikani kwa sasa",
-        "pickupUnavailable": "Huduma hii ya kuchukua haipatikani kwa sasa. Tafadhali chagua usafirishaji nyumbani.",
-        "choosePickupProvider": "Chagua huduma ya kuchukua ili kuona upatikanaji wake.",
+        "choosePickupProvider": "Chagua huduma ya kuchukua.",
         "county": "Kaunti",
         "countyPlaceholder": "Tafuta au chagua kaunti",
         "countySearchHint": "Andika kutafuta katika kaunti zote 47.",
@@ -831,30 +1284,170 @@
         "address": "Fleti, jengo au nyumba",
         "chooseOnMap": "Tafuta eneo lako kwenye ramani",
         "instructions": "Maelekezo ya usafirishaji (si lazima)",
-        "giftRecipientRequired": "Weka jina la mpokeaji pamoja na barua pepe au nambari ya simu.",
+        "giftRecipientRequired": "Weka jina la kwenye zawadi na nambari ya simu ya mpokeaji.",
         "deliveryAcrossKenya": "Usafirishaji unapatikana kote Kenya",
         "orderSummary": "Oda yako",
         "receiptPreview": "Muhtasari wa oda",
         "orderNumber": "Nambari ya oda",
-        "orderNumberPending": "Itatolewa oda ikithibitishwa · {format}",
         "deliveryFee": "Usafirishaji",
-        "deliveryToConfirm": "Itathibitishwa kabla ya malipo",
-        "total": "Jumla kabla ya usafirishaji",
+        "deliveryToConfirm": "Tutathibitisha gharama nawe",
+        "total": "Jumla",
         "continueToPayment": "Endelea kulipa",
         "completeDetailsFirst": "Tafadhali jaza kwanza maelezo yako ya mawasiliano na usafirishaji.",
         "paymentTitle": "Chagua njia ya kulipa",
-        "paymentSubtitle": "Hatua moja salama tu na oda yako itaanza safari.",
+        "paymentSubtitle": "Kagua oda yako, chagua njia ya kulipa, kisha uiweke.",
         "mpesa": "M-Pesa",
-        "mpesaDescription": "Lipa kwa usalama kupitia ombi la M-Pesa kwenye simu yako.",
-        "mpesaPhone": "Nambari ya simu ya M-Pesa",
-        "card": "Kadi ya benki",
-        "cardDescription": "Visa, Mastercard na kadi nyingine zinazokubaliwa.",
+        "mpesaDescription": "Weka oda yako tukutumie ombi kwenye simu. Weka PIN yako ya M-Pesa.",
         "cashOnDelivery": "Lipa ukiletewa",
         "cashOnDeliveryDescription": "Lipa oda yako itakapofika, pale huduma hii inapatikana.",
-        "payNow": "Endelea kwa usalama",
-        "sendStk": "Tuma ombi la STK",
-        "paymentNotConfigured": "Mfumo salama wa oda na malipo bado haujawekwa. Hakuna malipo yaliyoanzishwa.",
-        "backToDetails": "Rudi kwenye maelezo yako"
+        "backToDetails": "Rudi kwenye maelezo yako",
+        "pickupPoint": "Sehemu ya kuchukua, stage au wakala",
+        "placeOrder": "Weka oda",
+        "placingOrder": "Tunaweka oda yako...",
+        "freeDelivery": "Bila malipo",
+        "orderErrors": {
+          "OUT_OF_STOCK": "Samahani, {product} haina akiba ya kutosha. Badilisha kikapu chako na ujaribu tena.",
+          "PRICE_CHANGED": "Bei au gharama ya usafirishaji imebadilika. Tafadhali kagua jumla mpya na uweke oda tena.",
+          "PRODUCT_UNAVAILABLE": "Bidhaa moja kwenye kikapu haipatikani tena. Tafadhali kagua kikapu chako.",
+          "TOO_MANY_ORDERS": "Una oda kadhaa zinazosubiri uthibitisho. Tafadhali wasiliana nasi kwenye WhatsApp.",
+          "INVALID_EMAIL": "Weka barua pepe sahihi.",
+          "other": "Hatukuweza kuweka oda yako. Angalia mtandao na ujaribu tena. Kujaribu tena hakutaunda oda ya pili."
+        },
+        "payment": "Malipo",
+        "homeDeliveryDescription": "Hadi mlangoni, popote Kenya",
+        "pickupDescription": "Chukua kwa wakala aliye karibu",
+        "card": "Kadi ya benki",
+        "cardDescription": "Weka maelezo ya kadi yako kwenye ukurasa salama wa Paystack na tutakutoza.",
+        "country": "Nchi",
+        "comingSoon": "inakuja hivi karibuni",
+        "townPlaceholder": "Tafuta au andika mji au eneo lako",
+        "chooseCountyFirst": "Chagua kaunti kwanza",
+        "noMatch": "Hakuna kinacholingana. Angalia tahajia.",
+        "stageName": "Jina kamili la stage",
+        "stagePlaceholder": "Kwa mfano: Kencom stage, Nairobi CBD",
+        "deliveryTime": "Muda unaopendelea wa kuletewa",
+        "deliveryWindows": [
+          "Saa 1 – 4 asubuhi",
+          "Saa 5 – 8 mchana",
+          "Saa 9 – 12 jioni"
+        ],
+        "chooseDeliveryTime": "Chagua muda unaopendelea wa kuletewa.",
+        "riderContact": "Mawasiliano kwa mpeleka mzigo (si lazima)",
+        "mpesaPhone": "Nambari ya M-Pesa ya kupokea ombi",
+        "mpesaPhoneCheck": "Je, hii ndiyo nambari sahihi? Unaweza kuibadilisha kuwa nambari yoyote ya Safaricom.",
+        "cashOnDeliveryNote": "Lipa {total} oda yako ikifika, inapopatikana. Tunahifadhi oda yako sasa kama bado haijalipwa.",
+        "placeAndPrompt": "Weka oda na tuma ombi",
+        "placeAndCard": "Weka oda na ulipe kwa kadi"
+      },
+      "order": {
+        "thankYou": "Tumepokea oda yako, asante ♡",
+        "thankYouText": "Hifadhi nambari ya oda yako. Unaweza kuangalia maendeleo hapa wakati wowote.",
+        "trackTitle": "Fuatilia oda yako",
+        "trackText": "Tafuta oda yako uone ilipo sasa hivi.",
+        "statusTitle": "Maendeleo ya oda",
+        "steps": [
+          "Oda imepokelewa",
+          "Imethibitishwa",
+          "Inafungwa",
+          "Iko njiani",
+          "Imefika"
+        ],
+        "cancelled": "Oda hii imeghairiwa. Wasiliana nasi ikiwa si sahihi.",
+        "tracking": "Ufuatiliaji",
+        "refresh": "Onyesha upya",
+        "payTitle": "Malipo",
+        "till": "Nambari ya Till (Buy Goods)",
+        "paybill": "Nambari ya Paybill",
+        "account": "Nambari ya akaunti",
+        "payName": "Jina",
+        "amount": "Kiasi",
+        "feeNote": "Tutathibitisha gharama ya usafirishaji kando.",
+        "codeLabel": "Nambari ya M-Pesa kutoka kwenye SMS",
+        "codeSubmit": "Tuma nambari",
+        "codeReceived": "Tumepokea nambari yako ya M-Pesa na tutathibitisha malipo hivi karibuni.",
+        "codeInvalid": "Nambari hiyo si sahihi. Inakili kama ilivyo kwenye SMS ya M-Pesa.",
+        "codeUsed": "Nambari hiyo tayari imetumwa.",
+        "payLater": "Tutakutumia maelezo ya malipo ya M-Pesa tukishathibitisha oda yako. Tafadhali usitume pesa kabla ya hapo.",
+        "whatsapp": "Ongea nasi kwenye WhatsApp",
+        "whatsappMessage": "Habari {store}, nimeweka oda {number}:",
+        "total": "Jumla",
+        "paid": "Imelipwa",
+        "lookupTitle": "Tafuta oda",
+        "lookupSubmit": "Tafuta oda yangu",
+        "notFound": "Hatukupata oda hiyo. Tumia nambari ya simu ya oda, pamoja na nambari ya oda au jina kamili ulilotoa.",
+        "loadError": "Kuna hitilafu. Angalia mtandao wako na ujaribu tena.",
+        "rateTitle": "Ilikuwaje?",
+        "rateComment": "Tueleze zaidi (si lazima)",
+        "rateSubmit": "Tuma",
+        "rated": "Asante kwa kukadiria {product}",
+        "stepTexts": [
+          "Tumepokea oda yako. Msimamizi wa Sayara ataithibitisha hivi karibuni.",
+          "Oda yako imepokelewa na kuthibitishwa na msimamizi wa Sayara.",
+          "Tunafunga oda yako kwa uangalifu.",
+          "Oda yako iko njiani kuelekea {place}.",
+          "Oda yako imefika. Ifurahie!"
+        ],
+        "failedDelivery": "Msafirishaji hakuweza kufikisha oda yako. Tutawasiliana nawe, au tuandikie sasa.",
+        "returned": "Oda hii ilirudishwa kwetu. Tuandikie ukihitaji msaada.",
+        "lookupBy": "Nambari ya oda au jina la mteja",
+        "lookupPlaceholder": "SAYARA-0001-26 au Asha Wanjiru",
+        "lookupHelp": "Hukumbuki? Wasiliana nasi tukutafutie.",
+        "yourOrders": "Oda zako",
+        "addToAccount": "Ongeza kwenye akaunti yangu",
+        "loginToSave": "Ingia ili uhifadhi oda hii kwenye akaunti yako",
+        "mapTitle": "Inakoenda",
+        "openMap": "Fungua Google Maps",
+        "liveTracking": "Mfuatilie msafirishaji moja kwa moja",
+        "updated": "Inajisasisha kila dakika",
+        "call": "Tupigie",
+        "emailUs": "Tutumie barua pepe",
+        "pay": {
+          "due": "Kulipa",
+          "phone": "Nambari ya M-Pesa ya kulipa",
+          "sendPrompt": "Tuma ombi la M-Pesa",
+          "payCard": "Lipa kwa kadi",
+          "secure": "Malipo yanashughulikiwa kwa usalama na Paystack. Hatuoni PIN wala nambari ya kadi yako.",
+          "checkPhone": "Angalia simu yako",
+          "checkPhoneText": "Tumetuma ombi la M-Pesa la {amount}. Weka PIN yako kulipa. Ukurasa huu unajisasisha.",
+          "checkingCard": "Tunaangalia malipo ya kadi",
+          "checkingCardText": "Inachukua sekunde chache.",
+          "tryAgain": "Hujapata? Jaribu tena",
+          "paid": "Tumepokea malipo. Asante!",
+          "errors": {
+            "INVALID_PHONE": "Weka nambari sahihi ya M-Pesa, kwa mfano 0712 345 678.",
+            "ALREADY_PAID": "Oda hii imeshalipwa.",
+            "TOO_MANY_PAYMENTS": "Umejaribu mara nyingi. Subiri dakika 15, au tuandikie WhatsApp.",
+            "ORDER_NOT_FOUND": "Hatukupata oda hii. Fungua ukurasa upya na ujaribu tena.",
+            "PAYSTACK_REFUSED": "Malipo hayakuanza. Angalia nambari, au lipa kwa njia nyingine.",
+            "NOT_CONFIGURED": "Malipo ya mtandaoni bado hayako tayari. Tutakutumia maelezo ya malipo.",
+            "FAILED": "Malipo hayakufaulu na hukutozwa. Unaweza kujaribu tena.",
+            "NO_ANSWER": "Bado hatujaona malipo yako. Ikiwa umeshalipa, yataonekana hapa baada ya dakika chache. Vinginevyo jaribu tena.",
+            "OTHER": "Kuna hitilafu. Angalia mtandao wako na ujaribu tena."
+          }
+        },
+        "payTill": "Au lipa mwenyewe kwenye till yetu",
+        "printReceipt": "Chapisha risiti",
+        "receipt": "Risiti",
+        "codDue": "Malipo yanatarajiwa ukiletewa: {amount}",
+        "downloadReceipt": "Pakua risiti (PDF)",
+        "receiptOrder": "Oda",
+        "receiptDate": "Tarehe",
+        "receiptCustomerPhone": "Simu",
+        "receiptDeliverTo": "Uwasilishaji",
+        "receiptPayment": "Malipo",
+        "receiptItem": "Bidhaa",
+        "receiptQty": "Idadi",
+        "receiptPrice": "Bei",
+        "receiptAmount": "Kiasi",
+        "receiptSubtotal": "Jumla ndogo",
+        "receiptPaidAmount": "Imelipwa",
+        "receiptBalance": "Salio la kulipa",
+        "receiptPaidStamp": "Imelipwa yote",
+        "receiptDueStamp": "Lipa {amount} ukiletewa",
+        "receiptAwaitingStamp": "Inasubiri malipo",
+        "receiptCancelledStamp": "Imeghairiwa",
+        "receiptThanks": "Asante kwa kununua kutoka {shop}.",
+        "receiptFootnote": "Hifadhi risiti hii. Kwa swali lolote kuhusu oda hii, wasiliana nasi ukitaja nambari ya oda."
       },
       "messages": {
         "addedToCart": "Imeongezwa kwenye kikapu chako",

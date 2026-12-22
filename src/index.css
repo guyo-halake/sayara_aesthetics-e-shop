@@ -1,7 +1,8 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Lora:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600&family=Roboto:wght@400;500;700&family=Sora:wght@400;500;600;700&display=swap');
 
 :root {
   --ff-sora: 'Sora', sans-serif;
+  --ff-inter: 'Inter', sans-serif;
 }
 
 html {

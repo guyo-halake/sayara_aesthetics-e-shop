@@ -66,6 +66,26 @@ where id = '10000000-0000-4000-8000-000000000009'
       and is_test_store
   );
 
+insert into public.product_categories (store_id, name, slug)
+select distinct
+  p.store_id,
+  btrim(p.product_type),
+  trim(both '-' from regexp_replace(lower(btrim(p.product_type)), '[^a-z0-9]+', '-', 'g'))
+from public.products p
+join public.stores s on s.id = p.store_id
+where s.id = '00000000-0000-4000-8000-000000000001'
+  and s.is_test_store
+  and length(btrim(p.product_type)) > 0
+on conflict (store_id, slug) do nothing;
+
+update public.products p
+set category_id = c.id
+from public.product_categories c
+where p.store_id = '00000000-0000-4000-8000-000000000001'
+  and p.store_id = c.store_id
+  and lower(btrim(p.product_type)) = lower(c.name)
+  and p.category_id is null;
+
 insert into public.inventory_movements (
   id, store_id, product_id, quantity_change, reason, note
 )
@@ -83,3 +103,69 @@ values
   ('20000000-0000-4000-8000-000000000011', '00000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000011', 10, 'initial_stock', 'Test fixture stock; replace before launch.'),
   ('20000000-0000-4000-8000-000000000012', '00000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000012', 10, 'initial_stock', 'Test fixture stock; replace before launch.')
 on conflict (id) do nothing;
+
+insert into public.delivery_zones (store_id, name, region, delivery_fee)
+select
+  '00000000-0000-4000-8000-000000000001',
+  defaults.name,
+  defaults.region,
+  0
+from (
+  values
+    ('Nairobi Metropolitan', 'Nairobi County'),
+    ('All over country', 'Kenya')
+) as defaults(name, region)
+where not exists (
+  select 1
+  from public.delivery_zones z
+  where z.store_id = '00000000-0000-4000-8000-000000000001'
+    and lower(z.name) = lower(defaults.name)
+    and lower(z.region) = lower(defaults.region)
+);
+
+insert into public.delivery_methods (store_id, name, coverage, sort_order)
+values
+  ('00000000-0000-4000-8000-000000000001', 'Super Metro parcel', 'Thika to Nairobi', 1),
+  ('00000000-0000-4000-8000-000000000001', 'Lopha parcel', '', 2),
+  ('00000000-0000-4000-8000-000000000001', 'Pickup Mtaani', '', 3),
+  ('00000000-0000-4000-8000-000000000001', 'Uber / Bolt parcel', '', 4)
+on conflict (store_id, name) do nothing;
+
+insert into public.store_policies (store_id, policy_type, locale, title, body, is_published)
+values
+  (
+    '00000000-0000-4000-8000-000000000001',
+    'privacy',
+    'en',
+    'Privacy Policy',
+    E'Sayara Aesthetics respects your privacy and handles personal information responsibly.\n\n1. Information we collect\nWhen you sign up to our website, subscribe to our newsletter, or place an order or inquiry, we may collect your name, email address, phone number, and delivery details for order fulfillment and future preferences. Your shopping bag and wish list are stored locally on your device. Passwords are securely handled by our authentication provider and are not stored in our application tables.\n\n2. How we use your information\nWe use your contact and delivery details to respond to product inquiries, confirm and deliver orders, and send order updates. We may email you about new products when you subscribe to our newsletter.\n\n3. Data protection and sharing\nWe never sell your personal information. Delivery details needed to fulfill your order are shared only with our delivery partners. Access to customer records is protected by store membership and row-level security.\n\n4. Your choices\nYou may request to update or delete your contact or account information at any time by contacting us by email or through the website.',
+    true
+  ),
+  (
+    '00000000-0000-4000-8000-000000000001',
+    'delivery',
+    'en',
+    'Delivery Policy',
+    'We deliver across all 47 counties in Kenya. Delivery fees and estimated time are shown for the selected delivery zone and confirmed with you before dispatch.',
+    true
+  ),
+  (
+    '00000000-0000-4000-8000-000000000001',
+    'returns',
+    'en',
+    'Returns and Exchanges',
+    E'Your satisfaction matters to us.\n\nUnused and unopened items are eligible for exchange or return within seven days of delivery, in their original packaging.\n\nIf an item arrives damaged, please contact us within 48 hours of delivery and include a photo so we can arrange a prompt replacement.',
+    true
+  ),
+  (
+    '00000000-0000-4000-8000-000000000001',
+    'terms',
+    'en',
+    'Terms and Conditions',
+    E'By using the Sayara Aesthetics store, you agree to the following terms.\n\nAll items are subject to stock availability. Prices are listed in Kenyan shillings; US dollar prices may be shown where available.\n\nOrders placed via WhatsApp, email, or the storefront are confirmed once stock and delivery details have been verified by our team.\n\nAll Sayara Aesthetics branding, written content, and original imagery on this site belong to Sayara Aesthetics.',
+    true
+  )
+on conflict (store_id, policy_type, locale) do update
+set title = excluded.title,
+    body = excluded.body,
+    is_published = excluded.is_published;

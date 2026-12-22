@@ -1,0 +1,390 @@
+{
+  "name": "Sayara – customer messages (WhatsApp and email)",
+  "nodes": [
+    {
+      "id": "a18d9235-7652-5767-9276-8ce73a203580",
+      "name": "Every minute",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "44daee48-78fe-5b75-b9d5-ca242ddac930",
+      "name": "Run now",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        480
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "62c97313-f418-5cca-9f3a-a839310056d3",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "s1",
+              "name": "supabase_url",
+              "type": "string",
+              "value": "https://kodxvzkmbqrkjhkfwafc.supabase.co"
+            },
+            {
+              "id": "s2",
+              "name": "waha_url",
+              "type": "string",
+              "value": "http://localhost:5000"
+            },
+            {
+              "id": "s3",
+              "name": "waha_session",
+              "type": "string",
+              "value": "default"
+            },
+            {
+              "id": "s4",
+              "name": "from_email",
+              "type": "string",
+              "value": "Sayara Aesthetics <p3lcodes@gmail.com>"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "cb4c1134-7de8-5ef9-90ff-aeb16905d318",
+      "name": "Collect waiting messages",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Settings').first().json.supabase_url }}/rest/v1/rpc/claim_customer_messages",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{ \"p_limit\": 20 }",
+        "options": {}
+      },
+      "credentials": {
+        "supabaseApi": {
+          "id": "sayara-supabase",
+          "name": "Sayara Supabase"
+        }
+      },
+      "alwaysOutputData": false
+    },
+    {
+      "id": "1799b323-df0c-53cc-a2d0-2d952d88de7b",
+      "name": "Is there a message",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "ffc5bcf8-f5d2-553e-a1b6-0fe59ea5bf55",
+      "name": "WhatsApp or email",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c2",
+              "leftValue": "={{ $json.channel }}",
+              "rightValue": "whatsapp",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "6eaec214-93cc-5b7f-a3b8-56f7505454e6",
+      "name": "Send WhatsApp",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1120,
+        200
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Settings').first().json.waha_url }}/api/sendText",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ chatId: $json.recipient + '@c.us', text: $json.body, session: $('Settings').first().json.waha_session }) }}",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "c8b2dedf-6fae-54a5-988e-275999ada8e3",
+      "name": "Send email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1120,
+        420
+      ],
+      "parameters": {
+        "fromEmail": "={{ $('Settings').first().json.from_email }}",
+        "toEmail": "={{ $json.recipient }}",
+        "subject": "={{ $json.subject }}",
+        "emailFormat": "text",
+        "text": "={{ $json.body }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "smtp": {
+          "id": "sayara-smtp",
+          "name": "Sayara email (SMTP)"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "4c6c8b9f-7e9a-550b-95bd-4a8295f85595",
+      "name": "Mark sent",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1380,
+        200
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Settings').first().json.supabase_url }}/rest/v1/rpc/finish_customer_message",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ p_id: $('WhatsApp or email').item.json.id, p_sent: true }) }}",
+        "options": {}
+      },
+      "credentials": {
+        "supabaseApi": {
+          "id": "sayara-supabase",
+          "name": "Sayara Supabase"
+        }
+      }
+    },
+    {
+      "id": "00d49df2-0f03-51d6-91de-c364c84315db",
+      "name": "Mark not sent",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1380,
+        420
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Settings').first().json.supabase_url }}/rest/v1/rpc/finish_customer_message",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ p_id: $('WhatsApp or email').item.json.id, p_sent: false, p_error: String($json.error?.message || $json.error || $json.message || 'Not sent').slice(0, 400) }) }}",
+        "options": {}
+      },
+      "credentials": {
+        "supabaseApi": {
+          "id": "sayara-supabase",
+          "name": "Sayara Supabase"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Every minute": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run now": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Collect waiting messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect waiting messages": {
+      "main": [
+        [
+          {
+            "node": "Is there a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is there a message": {
+      "main": [
+        [
+          {
+            "node": "WhatsApp or email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "WhatsApp or email": {
+      "main": [
+        [
+          {
+            "node": "Send WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send WhatsApp": {
+      "main": [
+        [
+          {
+            "node": "Mark sent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark not sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send email": {
+      "main": [
+        [
+          {
+            "node": "Mark sent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark not sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none"
+  },
+  "active": false,
+  "id": "SayaraMessages01",
+  "pinData": {}
+}

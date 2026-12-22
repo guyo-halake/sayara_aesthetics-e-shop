@@ -1,0 +1,132 @@
+{
+  "en": {
+    "categories": {
+      "beauty-charms": "Beauty & Charms",
+      "nurse-medic": "Nurse & Medic Finds",
+      "tech-gadgets": "Tech & Gadgets",
+      "gifting": "Gifting"
+    },
+    "menu": "Menu",
+    "shopAll": "Shop All",
+    "track": "Track order",
+    "hero": {
+      "eyebrow": "Beauty, scrubs, gadgets & gifts",
+      "line1": "Feel good in",
+      "line2": "your skin.",
+      "text": "Pretty things that work hard, delivered to your door anywhere in Kenya.",
+      "primary": "Shop the edit",
+      "secondary": "Find a gift"
+    },
+    "productsTitle": "Sayara",
+    "productsTitleAccent": "favourites",
+    "add": "Add",
+    "added": "Added",
+    "soldOut": "Out of stock",
+    "askUs": "Ask us",
+    "inBag": "In your bag",
+    "less": "Remove one",
+    "more": "Add one more",
+    "gifting": {
+      "title": "Make someone's",
+      "accent": "whole day.",
+      "text": "Gift bags, boxes and rose bouquets, put together with love.",
+      "button": "Shop gifting"
+    },
+    "whyTitle": "Why shop with",
+    "whyAccent": "Sayara",
+    "why": [
+      {
+        "icon": "delivery",
+        "title": "Countrywide delivery",
+        "text": "Fast delivery anywhere in Kenya, using the best courier services."
+      },
+      {
+        "icon": "tracking",
+        "title": "Track your order digitally",
+        "text": "Follow your parcel online, from our hands to yours."
+      },
+      {
+        "icon": "payment",
+        "title": "Flexible payments",
+        "text": "Pay on delivery, by instant M-Pesa prompt, or with your bank card."
+      }
+    ],
+    "emptyTitle": "New pieces are on the way",
+    "emptyText": "Tell us what you are looking for and we will help you find it.",
+    "emptyButton": "Ask on WhatsApp",
+    "cards": {
+      "nurse-medic": "Cute finds for your long shifts",
+      "beauty-charms": "Aesthetics, charms and beauty products",
+      "tech-gadgets": "Smart little gadgets for every day"
+    },
+    "wishlist": "Wishlist",
+    "searchEmpty": "Nothing found for that yet.",
+    "searchAll": "See all results",
+    "addLong": "to bag"
+  },
+  "sw": {
+    "categories": {
+      "beauty-charms": "Urembo na Mapambo",
+      "nurse-medic": "Wauguzi na Madaktari",
+      "tech-gadgets": "Teknolojia na Vifaa",
+      "gifting": "Zawadi"
+    },
+    "menu": "Menyu",
+    "shopAll": "Bidhaa zote",
+    "track": "Fuatilia oda",
+    "hero": {
+      "eyebrow": "Urembo, sare, vifaa na zawadi",
+      "line1": "Jisikie vizuri",
+      "line2": "ndani yako.",
+      "text": "Vitu vizuri vinavyofanya kazi, hadi mlangoni kwako popote Kenya.",
+      "primary": "Nunua sasa",
+      "secondary": "Tafuta zawadi"
+    },
+    "productsTitle": "Vipendwa vya",
+    "productsTitleAccent": "Sayara",
+    "add": "Weka",
+    "added": "Imewekwa",
+    "soldOut": "Imeisha",
+    "askUs": "Tuulize",
+    "inBag": "Kikapuni",
+    "less": "Punguza moja",
+    "more": "Ongeza moja",
+    "gifting": {
+      "title": "Mfurahishe",
+      "accent": "umpendaye.",
+      "text": "Mifuko ya zawadi, maboksi na maua ya waridi, yaliyoandaliwa kwa upendo.",
+      "button": "Nunua zawadi"
+    },
+    "whyTitle": "Kwa nini ununue",
+    "whyAccent": "Sayara",
+    "why": [
+      {
+        "icon": "delivery",
+        "title": "Tunafikisha kote nchini",
+        "text": "Uwasilishaji wa haraka popote Kenya, kwa huduma bora za usafirishaji."
+      },
+      {
+        "icon": "tracking",
+        "title": "Fuatilia oda yako mtandaoni",
+        "text": "Ona kifurushi chako, kutoka kwetu hadi kwako."
+      },
+      {
+        "icon": "payment",
+        "title": "Lipa upendavyo",
+        "text": "Lipa ikifika, kwa ombi la M-Pesa papo hapo, au kwa kadi ya benki."
+      }
+    ],
+    "emptyTitle": "Bidhaa mpya zinakuja",
+    "emptyText": "Tuambie unachotafuta nasi tutakusaidia kukipata.",
+    "emptyButton": "Uliza kwa WhatsApp",
+    "cards": {
+      "nurse-medic": "Vitu vizuri kwa zamu zako ndefu",
+      "beauty-charms": "Mapambo na bidhaa za urembo",
+      "tech-gadgets": "Vifaa vidogo vya kila siku"
+    },
+    "wishlist": "Vipendwa",
+    "searchEmpty": "Hatujapata kitu kwa neno hilo.",
+    "searchAll": "Ona matokeo yote",
+    "addLong": "kikapuni"
+  }
+}

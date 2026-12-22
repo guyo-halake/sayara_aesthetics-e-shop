@@ -1,6 +1,28 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type MouseEvent as ReactMouseEvent } from 'react'
-import { EditorialPage, type EditorialSlug } from './components/EditorialPage'
-import { PolicyPage, type PolicyType } from './components/PolicyPage'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type InputHTMLAttributes, type MouseEvent as ReactMouseEvent } from 'react'
+import type { EditorialSlug } from './components/EditorialPage'
+import type { PolicyType } from './components/PolicyPage'
+import {
+  PiBuildingsLight,
+  PiClockLight,
+  PiGlobeHemisphereEastLight,
+  PiCheckBold,
+  PiCreditCardLight,
+  PiDeviceMobileLight,
+  PiEnvelopeSimpleLight,
+  PiFlowerTulipLight,
+  PiGiftLight,
+  PiHandCoinsLight,
+  PiHouseLineLight,
+  PiMapPinLight,
+  PiMapTrifoldLight,
+  PiNotePencilLight,
+  PiPhoneLight,
+  PiStorefrontLight,
+  PiTruckLight,
+  PiUserLight,
+  PiWalletLight,
+} from 'react-icons/pi'
+import type { IconType } from 'react-icons'
 import { FaFacebookF, FaInstagram, FaPinterestP, FaTiktok, FaWhatsapp } from 'react-icons/fa'
 import {
   FiAward,
@@ -10,7 +32,6 @@ import {
   FiCheck,
   FiChevronDown,
   FiChevronUp,
-  FiCreditCard,
   FiGrid,
   FiHeart,
   FiImage,
@@ -18,8 +39,8 @@ import {
   FiMenu,
   FiMinus,
   FiPackage,
-  FiPhone,
   FiPlus,
+  FiRefreshCw,
   FiSearch,
   FiShoppingBag,
   FiStar,
@@ -28,7 +49,20 @@ import {
   FiUser,
   FiX,
 } from 'react-icons/fi'
+import {
+  ChicEmpty,
+  ChicFooter,
+  ChicHeader,
+  ChicHome,
+  ChicLoader,
+  ChicPairing,
+  ChicProductCard,
+} from './components/ChicStorefront'
+import accountCopyByLocale from './config/account.json'
+import chicCopyByLocale from './config/chic.json'
 import shop from './config/shop.json'
+import kenyaPlaces from './config/kenya-places.json'
+import { SearchSelect } from './components/SearchSelect'
 import type {
   Json,
   Product,
@@ -37,16 +71,40 @@ import type {
   ProductRitualStep,
   Store,
 } from './lib/database.types'
+import { defaultThemeId, isThemeId, themePresets, type ThemeId } from './config/theme-presets'
+import { chicCategoryIds, chicImage, getChicCategory, isChicCategory } from './lib/chic'
+import { pairProducts } from './lib/pairing'
+import { saveMyLists, useAccount } from './lib/account'
+import { forgetLastOrder, normalizeKenyanPhone, placeStoreOrder, saveLastOrder } from './lib/orders'
+import { requestAutoPay } from './lib/payments'
 import { supabase, supabaseConfigurationError } from './lib/supabase'
 import './App.css'
+import './theme1.css'
+import './chic.css'
+import './admin-theme.css'
 
 const AdminPage = lazy(async () => {
   const module = await import('./components/AdminPage')
   return { default: module.AdminPage }
 })
+const EditorialPage = lazy(async () => {
+  const module = await import('./components/EditorialPage')
+  return { default: module.EditorialPage }
+})
+const loadAccountPages = () => import('./components/AccountPage')
+const LoginPage = lazy(() => loadAccountPages().then((module) => ({ default: module.LoginPage })))
+const ProfilePage = lazy(() => loadAccountPages().then((module) => ({ default: module.ProfilePage })))
+const ResetPasswordPage = lazy(() => loadAccountPages().then((module) => ({ default: module.ResetPasswordPage })))
+const OrderPage = lazy(async () => {
+  const module = await import('./components/OrderPage')
+  return { default: module.OrderPage }
+})
+const PolicyPage = lazy(async () => {
+  const module = await import('./components/PolicyPage')
+  return { default: module.PolicyPage }
+})
 
 type Locale = keyof typeof shop.content
-type PaletteName = keyof typeof shop.theme.palettes
 type StorefrontRoute =
   | { page: 'home' }
   | { page: 'catalog' }
@@ -55,14 +113,101 @@ type StorefrontRoute =
   | { page: 'cart' }
   | { page: 'checkout' }
   | { page: 'payment' }
+  | { page: 'order'; justPlaced: boolean }
   | { page: 'policy'; policyType: PolicyType }
   | { page: 'editorial'; slug: EditorialSlug }
+  | { page: 'login' }
+  | { page: 'profile' }
+  | { page: 'reset-password' }
   | { page: 'admin' }
 
 type DeliveryMethod = 'delivery' | 'pickup'
 type RecipientType = 'self' | 'gift'
 type PaymentMethod = 'mpesa' | 'card' | 'cash_on_delivery'
-type PickupProvider = 'pickup_mtaani' | 'super_metro' | 'lopha' | 'uber_bolt'
+type DeliveryQuote = { key: string; fee: number; status: 'free' | 'set' | 'to_confirm' }
+type ProductReviewSummary = { average: number; count: number }
+
+const themeSwitcherOptions: { id: ThemeId; label: string }[] = [
+  { id: 'theme1', label: '🌸 Soft' },
+  { id: 'beige', label: '🖤 Chic' },
+  { id: 'pink', label: '🍑 Dreamy' },
+]
+
+const getFeaturedPageSize = (isThemeOne: boolean) => {
+  if (typeof window === 'undefined') return 2
+  if (window.matchMedia('(max-width: 600px)').matches) return 1
+  if (isThemeOne && window.matchMedia('(max-width: 860px)').matches) return 2
+  return isThemeOne ? 4 : 2
+}
+
+const optimizedProductImagePaths = new Set([
+  '/assets/images/featured-coach-cherry-bag.png',
+  '/assets/images/featured-gift-bags-roses.png',
+  '/assets/images/featured-rhode-lip-tint-set.png',
+  '/assets/images/featured-tote-stanley-set.png',
+])
+
+const productCutoutImagePaths: Record<string, string> = {
+  '/assets/images/product-01.jpg': '/assets/images/product-cutouts/product-01.webp',
+  '/assets/images/product-02.jpg': '/assets/images/product-cutouts/product-02.webp',
+  '/assets/images/product-03.jpg': '/assets/images/product-cutouts/product-03.webp',
+  '/assets/images/product-04.jpg': '/assets/images/product-cutouts/product-04.webp',
+  '/assets/images/product-05.jpg': '/assets/images/product-cutouts/product-05.webp',
+  '/assets/images/product-06.jpg': '/assets/images/product-cutouts/product-06.webp',
+  '/assets/images/product-07.jpg': '/assets/images/product-cutouts/product-07.webp',
+  '/assets/images/product-08.jpg': '/assets/images/product-cutouts/product-08.webp',
+  '/assets/images/product-09.jpg': '/assets/images/product-cutouts/product-09.webp',
+  '/assets/images/product-10.jpg': '/assets/images/product-cutouts/product-10.webp',
+  '/assets/images/product-11.jpg': '/assets/images/product-cutouts/product-11.webp',
+  '/assets/images/product-15.jpg': '/assets/images/product-cutouts/product-15.webp',
+}
+
+const optimizeStorefrontImageUrl = (imageUrl: string) => {
+  const localAssetPrefix = `${window.location.origin}/assets/images/`
+  const path = imageUrl.startsWith(localAssetPrefix)
+    ? imageUrl.slice(window.location.origin.length).split(/[?#]/, 1)[0]
+    : imageUrl.startsWith('/assets/images/')
+      ? imageUrl.split(/[?#]/, 1)[0]
+      : ''
+  const cutoutPath = productCutoutImagePaths[path]
+  if (cutoutPath) return imageUrl.replace(path, cutoutPath)
+  if (!optimizedProductImagePaths.has(path)) return imageUrl
+
+  return imageUrl.replace(/\.png(?=[?#]|$)/i, '.webp')
+}
+
+const publishedStoreRequests = new Map<string, Promise<Store>>()
+
+const loadPublishedStore = (storeSlug: string, reloadTick: number) => {
+  const requestKey = `${storeSlug}:${reloadTick}`
+  const cachedRequest = publishedStoreRequests.get(requestKey)
+  if (cachedRequest) return cachedRequest
+
+  const client = supabase
+  if (!client) return Promise.reject(new Error(supabaseConfigurationError))
+
+  const request = (async () => {
+    const { data, error } = await client
+      .from('stores')
+      .select('*')
+      .eq('slug', storeSlug)
+      .eq('is_published', true)
+      .maybeSingle()
+
+    if (error) throw error
+    if (!data) throw new Error(`Published store "${storeSlug}" was not found.`)
+    return data
+  })()
+
+  publishedStoreRequests.set(requestKey, request)
+  const clearRequest = () => {
+    if (publishedStoreRequests.get(requestKey) === request) {
+      publishedStoreRequests.delete(requestKey)
+    }
+  }
+  void request.then(clearRequest, clearRequest)
+  return request
+}
 
 type CheckoutDetails = {
   fullName: string
@@ -74,12 +219,26 @@ type CheckoutDetails = {
   recipientPhone: string
   recipientNote: string
   deliveryMethod: DeliveryMethod
-  pickupProvider: PickupProvider | ''
+  pickupProvider: string
+  country: string
   county: string
   town: string
   address: string
+  deliveryWindow: string
+  deliveryContact: string
   instructions: string
 }
+
+type PickupService = { name: string; needsStage: boolean }
+
+// Shown so people see where Sayara is heading; only Kenya can be chosen for now.
+const deliveryCountries = ['Kenya', 'Ethiopia', 'Uganda', 'Tanzania']
+const townsByCounty: Record<string, string[]> = kenyaPlaces.counties
+// "Nairobi", "nairobi county" and "Nairobi City" all mean the same county.
+const countyKey = (name: string) => name.trim().toLowerCase().replace(/\s+(city|county)$/, '')
+const findCounty = (name = '') => kenyaCounties.find((county) => countyKey(county) === countyKey(name)) ?? ''
+const isTownIn = (county: string, town: string) =>
+  (townsByCounty[county] ?? []).some((name) => name.toLowerCase() === town.trim().toLowerCase())
 
 const kenyaCounties = [
   'Baringo', 'Bomet', 'Bungoma', 'Busia', 'Elgeyo-Marakwet', 'Embu', 'Garissa',
@@ -91,22 +250,6 @@ const kenyaCounties = [
   'Tharaka-Nithi', 'Trans Nzoia', 'Turkana', 'Uasin Gishu', 'Vihiga', 'Wajir',
   'West Pokot',
 ]
-const orderNumberPattern = `SAYARA-00...-${String(new Date().getFullYear()).slice(-2)}`
-
-const paletteNames: PaletteName[] = ['pink', 'beige']
-const defaultPaletteName =
-  paletteNames.find((name) => name === shop.theme.defaultPalette) ?? 'beige'
-
-const readPalettePreference = (): PaletteName => {
-  if (typeof window === 'undefined') return defaultPaletteName
-  try {
-    const savedPalette = window.localStorage.getItem('sayara-theme-palette')
-    return savedPalette === 'beige' ? 'beige' : defaultPaletteName
-  } catch (error) {
-    console.warn('Could not read the saved theme palette; using the default palette.', error)
-    return defaultPaletteName
-  }
-}
 
 const readStorefrontRoute = (): StorefrontRoute => {
   const pathname = window.location.pathname.replace(/\/+$/, '') || '/'
@@ -115,6 +258,8 @@ const readStorefrontRoute = (): StorefrontRoute => {
   if (pathname === '/cart') return { page: 'cart' }
   if (pathname === '/checkout') return { page: 'checkout' }
   if (pathname === '/payment') return { page: 'payment' }
+  if (pathname === '/order-received') return { page: 'order', justPlaced: true }
+  if (pathname === '/track') return { page: 'order', justPlaced: false }
   if (pathname === '/privacy') return { page: 'policy', policyType: 'privacy' }
   if (pathname === '/policies/privacy') return { page: 'policy', policyType: 'privacy' }
   if (pathname === '/policies/delivery') return { page: 'policy', policyType: 'delivery' }
@@ -122,6 +267,9 @@ const readStorefrontRoute = (): StorefrontRoute => {
   if (pathname === '/policies/terms') return { page: 'policy', policyType: 'terms' }
   if (pathname === '/story') return { page: 'editorial', slug: 'story' }
   if (pathname === '/notes') return { page: 'editorial', slug: 'notes' }
+  if (pathname === '/login') return { page: 'login' }
+  if (pathname === '/profile') return { page: 'profile' }
+  if (pathname === '/reset-password') return { page: 'reset-password' }
   if (pathname === '/admin') return { page: 'admin' }
   if (pathname.startsWith('/products/')) {
     return { page: 'product', productId: pathname.slice('/products/'.length) }
@@ -141,6 +289,58 @@ const readStoredFavorites = (storageKey: string): string[] => {
     return []
   }
 }
+
+/** Browser, system and device of this visitor, read from the browser itself. Nothing is sent to other services. */
+const describeVisitor = () => {
+  const agent = navigator.userAgent
+  const browser = /Edg\//.test(agent) ? 'Edge'
+    : /OPR\/|Opera/.test(agent) ? 'Opera'
+      : /SamsungBrowser/.test(agent) ? 'Samsung Internet'
+        : /CriOS|Chrome\//.test(agent) ? 'Chrome'
+          : /FxiOS|Firefox\//.test(agent) ? 'Firefox'
+            : /Safari\//.test(agent) ? 'Safari'
+              : 'Other browser'
+  const os = /Windows/.test(agent) ? 'Windows'
+    : /Android/.test(agent) ? 'Android'
+      : /iPhone|iPad|iPod/.test(agent) ? 'iOS'
+        : /Mac OS X/.test(agent) ? 'macOS'
+          : /CrOS/.test(agent) ? 'ChromeOS'
+            : /Linux/.test(agent) ? 'Linux'
+              : 'Other system'
+  const device = /iPad|Tablet/.test(agent) || (/Android/.test(agent) && !/Mobile/.test(agent)) ? 'Tablet'
+    : /Mobi|iPhone|Android/.test(agent) ? 'Phone'
+      : 'Computer'
+  let referrer = ''
+  try {
+    referrer = document.referrer ? new URL(document.referrer).hostname : ''
+  } catch {
+    referrer = ''
+  }
+  return {
+    browser,
+    os,
+    device,
+    language: navigator.language,
+    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    referrer: referrer && referrer !== window.location.hostname ? referrer : 'Direct',
+    screen: `${window.screen.width}×${window.screen.height}`,
+  }
+}
+
+const readStoredTheme = (storageKey: string): ThemeId | null => {
+  try {
+    const savedTheme = window.localStorage.getItem(storageKey)
+    if (!savedTheme) return null
+    if (!isThemeId(savedTheme)) throw new Error('Stored storefront theme is invalid.')
+    return savedTheme
+  } catch (error) {
+    console.warn('Could not restore the storefront theme preview.', error)
+    return null
+  }
+}
+
+const getProductVariants = (product: Product) =>
+  product.volume_label.split(/[/|,]+/).map((option) => option.trim()).filter(Boolean)
 
 const getFreeDeliveryThreshold = (settings: Json | undefined) => {
   if (!settings || typeof settings !== 'object' || Array.isArray(settings)) return 0
@@ -193,11 +393,15 @@ function BrandLockup({
   logoImage,
   logoText,
   logoSubtext,
+  logoMainFont,
+  logoSubtextFont,
 }: {
   brandName: string
   logoImage: string
   logoText: string
   logoSubtext: string
+  logoMainFont: 'Sora' | 'Inter'
+  logoSubtextFont: 'Sora' | 'Inter'
 }) {
   if (logoImage) {
     return <img src={logoImage} alt={brandName} />
@@ -205,20 +409,60 @@ function BrandLockup({
 
   return (
     <span className="logo-lockup">
-      <span className="logo-wordmark">{logoText}</span>
-      <span className="logo-subword">{logoSubtext}</span>
+      <span className="logo-wordmark" style={{ fontFamily: logoMainFont }}>{logoText}</span>
+      <span className="logo-subword" style={{ fontFamily: logoSubtextFont }}>{logoSubtext}</span>
     </span>
   )
+}
+
+const emptyCheckoutDetails: CheckoutDetails = {
+  fullName: '',
+  email: '',
+  phone: '+254 ',
+  recipientType: 'self',
+  recipientName: '',
+  recipientEmail: '',
+  recipientPhone: '+254 ',
+  recipientNote: '',
+  deliveryMethod: 'delivery',
+  pickupProvider: '',
+  country: 'Kenya',
+  county: '',
+  town: '',
+  address: '',
+  deliveryWindow: '',
+  deliveryContact: '',
+  instructions: '',
 }
 
 function App() {
   const storeSlug =
     import.meta.env.VITE_STORE_SLUG || (import.meta.env.DEV ? 'sayara-local-test' : '')
+  const themePreviewStorageKey = `sayara-theme-preview:${storeSlug || 'unconfigured'}`
   const favoritesStorageKey = `sayara-favorites:${storeSlug || 'unconfigured'}`
+  const cartTokenStorageKey = `sayara-cart-token:${storeSlug || 'unconfigured'}`
+  const cartSavedMarkerKey = `sayara-cart-saved:${storeSlug || 'unconfigured'}`
+  const [cartToken] = useState(() => {
+    try {
+      const existing = window.localStorage.getItem(cartTokenStorageKey)
+      if (existing && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(existing)) {
+        return existing
+      }
+      const token = window.crypto.randomUUID()
+      window.localStorage.setItem(cartTokenStorageKey, token)
+      return token
+    } catch {
+      return ''
+    }
+  })
   const [locale, setLocale] = useState<Locale>(defaultLocale)
-  const [paletteName, setPaletteName] = useState<PaletteName>(readPalettePreference)
+  const [themeOverride, setThemeOverride] = useState<ThemeId | null>(() => {
+    // The admin's Appearance page shows the shop in a frame with ?preview-theme=<id>.
+    const previewTheme = new URLSearchParams(window.location.search).get('preview-theme')
+    return isThemeId(previewTheme) ? previewTheme : readStoredTheme(themePreviewStorageKey)
+  })
   const [menuOpen, setMenuOpen] = useState(false)
-  const [sidebarSetting, setSidebarSetting] = useState<'currency' | 'theme' | null>(null)
+  const [sidebarSetting, setSidebarSetting] = useState<'currency' | null>(null)
   const [cartOpen, setCartOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [route, setRoute] = useState(readStorefrontRoute)
@@ -235,13 +479,20 @@ function App() {
     imageUrl: string
   } | null>(null)
   const [favorites, setFavorites] = useState<string[]>(() => readStoredFavorites(favoritesStorageKey))
+  const [productCardImageIndexes, setProductCardImageIndexes] = useState<Record<string, number>>({})
+  const [featuredReviewSummaries, setFeaturedReviewSummaries] =
+    useState<Record<string, ProductReviewSummary>>({})
+  const [activeFeatured, setActiveFeatured] = useState({ productIdsKey: '', index: 0 })
+  const featuredIndexFrameRef = useRef<number | null>(null)
   const [notice, setNotice] = useState('')
   const [showBackToTop, setShowBackToTop] = useState(false)
   const [store, setStore] = useState<Store | null>(null)
-  const [products, setProducts] = useState<Product[]>([])
+  const [loadedProducts, setProducts] = useState<Product[]>([])
   const [productsLoading, setProductsLoading] = useState(true)
   const [productError, setProductError] = useState('')
   const [catalogReloadTick, setCatalogReloadTick] = useState(0)
+  // Which reload the shown prices come from, so checkout waits for fresh prices after a change.
+  const [catalogLoadedTick, setCatalogLoadedTick] = useState(-1)
   const [selectedCategory, setSelectedCategory] = useState(
     () => new URLSearchParams(window.location.search).get('category') ?? '',
   )
@@ -254,7 +505,6 @@ function App() {
   const [productReviews, setProductReviews] = useState<ProductReview[]>([])
   const [experienceLoading, setExperienceLoading] = useState(false)
   const [experienceError, setExperienceError] = useState('')
-  const [detailQuantity, setDetailQuantity] = useState(1)
   const [selectedVariant, setSelectedVariant] = useState('')
   const [newsletterEmail, setNewsletterEmail] = useState('')
   const [newsletterMessage, setNewsletterMessage] = useState('')
@@ -264,35 +514,138 @@ function App() {
     ids: string[]
     error: string
   }>({ cartKey: '', ids: [], error: '' })
-  const [checkoutDetails, setCheckoutDetails] = useState<CheckoutDetails>({
-    fullName: '',
-    email: '',
-    phone: '+254 ',
-    recipientType: 'self',
-    recipientName: '',
-    recipientEmail: '',
-    recipientPhone: '+254 ',
-    recipientNote: '',
-    deliveryMethod: 'delivery',
-    pickupProvider: '',
-    county: '',
-    town: '',
-    address: '',
-    instructions: '',
-  })
+  const [checkoutDetails, setCheckoutDetails] = useState(emptyCheckoutDetails)
   const [checkoutError, setCheckoutError] = useState('')
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('mpesa')
+  const [placingOrder, setPlacingOrder] = useState(false)
+  const [deliveryQuote, setDeliveryQuote] = useState<DeliveryQuote | null>(null)
+  const [pickupServices, setPickupServices] = useState<PickupService[]>([])
+  const [mpesaPhone, setMpesaPhone] = useState('')
+  const checkoutAttempt = useRef({ key: '', token: '' })
+  const cartVariantsStorageKey = `sayara-cart-variants:${storeSlug || 'unconfigured'}`
+  const [cartVariants, setCartVariants] = useState<Record<string, string>>(() => {
+    try {
+      return JSON.parse(window.localStorage.getItem(cartVariantsStorageKey) ?? '{}') ?? {}
+    } catch {
+      return {}
+    }
+  })
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(cartVariantsStorageKey, JSON.stringify(cartVariants))
+    } catch (error) {
+      console.warn('Could not save the chosen option on this device.', error)
+    }
+  }, [cartVariants, cartVariantsStorageKey])
   const cartFlightId = useRef(0)
+  const theme1FeaturedTrackRef = useRef<HTMLUListElement>(null)
 
   const content = shop.content[locale]
+  const accountCopy = accountCopyByLocale[locale]
+  const account = useAccount(store?.id ?? null)
+  const profile = account.data?.profile ?? null
+  /** The account whose bag and wishlist are on screen; changes are saved to it. */
+  const [listsUserId, setListsUserId] = useState('')
+  const storeSettings =
+    typeof store?.settings === 'object' && store.settings !== null && !Array.isArray(store.settings)
+      ? store.settings
+      : {}
+  const savedPaletteName = isThemeId(storeSettings.theme_palette)
+    ? storeSettings.theme_palette
+    : defaultThemeId
+  const paletteName = themeOverride ?? savedPaletteName
   const activePalette = shop.theme.palettes[paletteName]
-  const activePaletteLabel =
-    paletteName === 'pink' ? content.settings.pinkPalette : content.settings.beigePalette
+  const activeFontFamily =
+    paletteName === 'theme1'
+      ? shop.theme.palettes.theme1['--font-ui']
+      : paletteName === 'beige' ? "'Inter', sans-serif" : shop.theme.fontFamily
+  const activeHeadingFontFamily =
+    paletteName === 'theme1'
+      ? shop.theme.palettes.theme1['--font-display']
+      : paletteName === 'beige' ? "'Sora', sans-serif" : shop.theme.headingFontFamily
+  const themeOneActive = paletteName === 'theme1'
+  const sayaraOriginalActive = paletteName === 'beige'
+  const chicCopy = chicCopyByLocale[locale]
+  const products = useMemo(
+    () => sayaraOriginalActive
+      ? loadedProducts.map((product) => ({ ...product, image_url: chicImage(product.image_url) }))
+      : loadedProducts,
+    [loadedProducts, sayaraOriginalActive],
+  )
+  const featuredCarouselActive = themeOneActive
+  const [featuredPageSize, setFeaturedPageSize] = useState(() =>
+    getFeaturedPageSize(themeOneActive),
+  )
+  const navigationItems = themeOneActive ? content.theme1.navigation : content.navigation
+  const changeThemePreview = (value: string) => {
+    if (value === 'store') {
+      try {
+        window.localStorage.removeItem(themePreviewStorageKey)
+        setThemeOverride(null)
+        setFeaturedPageSize(getFeaturedPageSize(savedPaletteName === 'theme1'))
+        setNotice(`Using the saved store theme: ${themePresets[savedPaletteName].label}.`)
+      } catch (error) {
+        console.warn('Could not reset the storefront theme preview.', error)
+        setNotice('The saved store theme could not be restored on this browser.')
+      }
+      return
+    }
+
+    if (!isThemeId(value)) {
+      setNotice('That storefront theme is not available.')
+      return
+    }
+
+    try {
+      window.localStorage.setItem(themePreviewStorageKey, value)
+      setThemeOverride(value)
+      setFeaturedPageSize(getFeaturedPageSize(value === 'theme1'))
+      setNotice(`Previewing ${themePresets[value].label} on this browser.`)
+    } catch (error) {
+      console.warn('Could not save the storefront theme preview.', error)
+      setNotice('Theme preview could not be saved on this browser.')
+    }
+  }
+  const renderThemeSwitcher = (className: string) => (
+    <div
+      className={`storefront-theme-switcher ${className}`}
+      role="group"
+      aria-label={content.settings.themeTitle}
+    >
+      {themeSwitcherOptions.map(({ id, label }) => (
+        <button
+          className={`theme-switcher-option${paletteName === id ? ' is-active' : ''}`}
+          type="button"
+          key={id}
+          aria-pressed={paletteName === id}
+          title={themePresets[id].label}
+          onClick={() => changeThemePreview(id)}
+        >
+          {label}
+        </button>
+      ))}
+      <button
+        className="theme-switcher-reset"
+        type="button"
+        aria-label={content.settings.useStoreTheme}
+        title={content.settings.useStoreTheme}
+        disabled={!themeOverride}
+        onClick={() => changeThemePreview('store')}
+      >
+        <FiRefreshCw aria-hidden="true" />
+      </button>
+    </div>
+  )
   const brandName = store?.name || shop.brand.name
   const logoText = store?.logo_text || shop.brand.logoText
   const logoSubtext = store?.logo_subtext || shop.brand.logoSubtext
-  const logoImage = store?.logo_url || shop.brand.logoImage
+  const logoImage = sayaraOriginalActive
+    ? '/assets/images/sayara-original-logo.png'
+    : store?.logo_url || shop.brand.logoImage
+  const logoMainFont = storeSettings.logo_main_font === 'Inter' ? 'Inter' : 'Sora'
+  const logoSubtextFont = storeSettings.logo_subtext_font === 'Sora' ? 'Sora' : 'Inter'
   const phone = store?.phone || shop.brand.phone
+  const contactEmail = store?.contact_email || shop.brand.email
   const whatsappPhone = store?.whatsapp_phone || shop.brand.whatsappPhone
   const socialLinks = {
     instagram: store?.instagram_url || shop.social.instagram,
@@ -325,13 +678,13 @@ function App() {
     .sort()
     .join(',')
 
-  const navigate = (path: string) => {
-    window.history.pushState(null, '', path)
+  const navigate = useCallback((path: string, { replace = false } = {}) => {
+    window.history[replace ? 'replaceState' : 'pushState'](null, '', path)
     setRoute(readStorefrontRoute())
     setSelectedCategory(new URLSearchParams(window.location.search).get('category') ?? '')
     setCartOpen(false)
     window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
+  }, [])
 
   const handleNavigation = (event: ReactMouseEvent<HTMLAnchorElement>) => {
     const href = event.currentTarget.getAttribute('href') ?? ''
@@ -369,49 +722,60 @@ function App() {
           throw new Error('Set VITE_STORE_SLUG to the published store slug.')
         }
 
-        const { data: storeData, error: storeError } = await supabase
-          .from('stores')
-          .select('*')
-          .eq('slug', storeSlug)
-          .eq('is_published', true)
-          .maybeSingle()
-
-        if (storeError) throw storeError
-        if (!storeData) throw new Error(`Published store "${storeSlug}" was not found.`)
+        const storeData = await loadPublishedStore(storeSlug, catalogReloadTick)
         if (cancelled) return
         setStore(storeData)
 
-        const [productsResult, imagesResult] = await Promise.all([
-          supabase
-            .from('products')
-            .select('*')
-            .eq('store_id', storeData.id)
-            .eq('is_active', true)
-            .eq('is_test_data', storeData.is_test_store)
-            .order('sort_order', { ascending: true })
-            .order('name', { ascending: true }),
-          supabase
-            .from('product_images')
-            .select('*')
-            .eq('store_id', storeData.id)
-            .eq('image_type', 'gallery')
-            .order('sort_order', { ascending: true }),
-        ])
+        const client = supabase
+        if (!client) throw new Error(supabaseConfigurationError)
+        const imagesRequest = client
+          .from('product_images')
+          .select('*')
+          .eq('store_id', storeData.id)
+          .eq('image_type', 'gallery')
+          .order('sort_order', { ascending: true })
+
+        void Promise.resolve(imagesRequest).then(({ data, error }) => {
+          if (cancelled) return
+          if (error) {
+            if (error.code === 'PGRST205') {
+              console.warn(
+                'Product gallery is unavailable until the product_images migration is applied.',
+                error,
+              )
+              setCatalogImages([])
+              return
+            }
+            throw error
+          }
+          setCatalogImages(
+            (data ?? []).map((image) => ({
+              ...image,
+              image_url: optimizeStorefrontImageUrl(image.image_url),
+            })),
+          )
+        }).catch((error: unknown) => {
+          if (cancelled) return
+          console.error('Could not load catalog product images.', error)
+          setNotice(`Product gallery previews could not be loaded: ${getErrorMessage(error)}`)
+        })
+
+        const productsResult = await client
+          .from('products')
+          .select('*')
+          .eq('store_id', storeData.id)
+          .eq('is_active', true)
+          .eq('is_test_data', storeData.is_test_store)
+          .order('sort_order', { ascending: true })
+          .order('name', { ascending: true })
 
         if (cancelled) return
         if (productsResult.error) throw productsResult.error
-        if (imagesResult.error) {
-          if (imagesResult.error.code !== 'PGRST205') throw imagesResult.error
-          console.warn(
-            'Product gallery is unavailable until the product_images migration is applied.',
-            imagesResult.error,
-          )
-          setCatalogImages([])
-        } else {
-          setCatalogImages(imagesResult.data)
-        }
 
-        setProducts(productsResult.data)
+        setProducts(productsResult.data.map((product) => ({
+          ...product,
+          image_url: optimizeStorefrontImageUrl(product.image_url),
+        })))
       } catch (error) {
         if (cancelled) return
         setProductError(getErrorMessage(error))
@@ -419,7 +783,10 @@ function App() {
         setProducts([])
         setCatalogImages([])
       } finally {
-        if (!cancelled) setProductsLoading(false)
+        if (!cancelled) {
+          setProductsLoading(false)
+          setCatalogLoadedTick(catalogReloadTick)
+        }
       }
     }
 
@@ -479,10 +846,121 @@ function App() {
     if (cartLoadedFor !== cartStorageKey) return
     try {
       window.localStorage.setItem(cartStorageKey, JSON.stringify(cart))
+      if (Object.keys(cart).length > 0) {
+        window.localStorage.setItem(cartSavedMarkerKey, 'true')
+      }
     } catch {
       setNotice(content.cart.saveError)
     }
-  }, [cart, cartLoadedFor, cartStorageKey, content.cart.saveError])
+  }, [cart, cartLoadedFor, cartSavedMarkerKey, cartStorageKey, content.cart.saveError])
+
+  // First sign-in on this device joins what was in the bag and wishlist with the account.
+  // After that the account decides, so something removed on one device stays removed.
+  useEffect(() => {
+    if (!profile || listsUserId === account.userId || cartLoadedFor !== cartStorageKey) return
+    const syncedKey = `sayara-synced-account:${storeSlug}`
+    let joined = false
+    try {
+      joined = window.localStorage.getItem(syncedKey) === account.userId
+      window.localStorage.setItem(syncedKey, account.userId)
+    } catch (error) {
+      console.warn('Could not remember the synced account on this device.', error)
+    }
+    setFavorites((current) => joined ? profile.wishlist : [...new Set([...profile.wishlist, ...current])])
+    setCart((current) => {
+      if (joined) return profile.bag
+      const bag = { ...current }
+      for (const [id, quantity] of Object.entries(profile.bag)) bag[id] = Math.max(quantity, bag[id] ?? 0)
+      return bag
+    })
+    setCartVariants((current) => ({ ...profile.bag_variants, ...(joined ? {} : current) }))
+    setListsUserId(account.userId)
+    const [town, county] = profile.location.split(',').map((part) => part.trim())
+    setCheckoutDetails((details) => ({
+      ...details,
+      fullName: details.fullName || profile.full_name,
+      email: details.email || account.email,
+      phone: details.phone.replace(/\D/g, '').length > 3 ? details.phone : profile.phone ?? details.phone,
+      town: details.town || town || '',
+      county: details.county || findCounty(county),
+    }))
+  }, [account.email, account.userId, cartLoadedFor, cartStorageKey, listsUserId, profile, storeSlug])
+
+  const storeId = store?.id ?? ''
+  useEffect(() => {
+    if (!listsUserId || listsUserId !== account.userId || !storeId) return
+    const timer = window.setTimeout(() => {
+      saveMyLists(storeId, { wishlist: favorites, bag: cart, variants: cartVariants }).catch((error: unknown) => {
+        console.error('Could not save the bag and wishlist to the account.', error)
+      })
+    }, 500)
+    return () => window.clearTimeout(timer)
+  }, [account.userId, cart, cartVariants, favorites, listsUserId, storeId])
+
+  useEffect(() => {
+    if (cartLoadedFor !== cartStorageKey || !store || !supabase || !cartToken) return
+    const database = supabase
+    const items = Object.entries(cart)
+      .filter(([, quantity]) => quantity > 0)
+      .map(([productId, quantity]) => ({ product_id: productId, quantity }))
+    let hasSavedCart: boolean
+    try {
+      hasSavedCart = window.localStorage.getItem(cartSavedMarkerKey) === 'true'
+    } catch (error) {
+      console.error('Could not read the saved-cart sync marker.', error)
+      setNotice(content.cart.saveError)
+      return
+    }
+    if (items.length === 0 && !hasSavedCart) return
+
+    const timer = window.setTimeout(() => {
+      const digits = checkoutDetails.phone.replace(/\D/g, '')
+      const cartDetails = {
+        p_cart_token: cartToken,
+        p_store_id: store.id,
+        p_items: items,
+        p_customer_name: checkoutDetails.fullName.trim() || null,
+        p_customer_email: checkoutDetails.email.trim() || null,
+        p_customer_phone: digits.length >= 9 ? checkoutDetails.phone.trim() : null,
+      }
+      // Tells the shop owner which browser and device a saved cart came from.
+      // A database without the newer cart function gets the older call instead.
+      void database.rpc('save_store_cart', { ...cartDetails, p_visitor: describeVisitor() })
+        .then((result) => result.error?.code === 'PGRST202'
+          ? database.rpc('save_store_cart', cartDetails)
+          : result)
+        .then(({ error }) => {
+        if (error) {
+          console.error('Could not sync this cart to the store.', error)
+          setNotice('Your bag is saved on this device, but could not sync to the store.')
+          return
+        }
+        try {
+          if (items.length === 0) {
+            window.localStorage.removeItem(cartSavedMarkerKey)
+          } else {
+            window.localStorage.setItem(cartSavedMarkerKey, 'true')
+          }
+        } catch (storageError) {
+          console.error('Could not update the saved-cart sync marker.', storageError)
+          setNotice(content.cart.saveError)
+        }
+      })
+    }, 700)
+
+    return () => window.clearTimeout(timer)
+  }, [
+    cart,
+    cartLoadedFor,
+    cartSavedMarkerKey,
+    cartStorageKey,
+    cartToken,
+    checkoutDetails.email,
+    checkoutDetails.fullName,
+    checkoutDetails.phone,
+    content.cart.saveError,
+    store,
+  ])
 
 
   useEffect(() => {
@@ -503,7 +981,7 @@ function App() {
         ? current
         : availableCart
     })
-  }, [productError, products, productsLoading])
+  }, [productError, products, productsLoading, listsUserId])
 
 
   useEffect(() => {
@@ -516,7 +994,6 @@ function App() {
       setSelectedGalleryImage('')
       setExperienceError('')
       setExperienceLoading(false)
-      setDetailQuantity(1)
       return
     }
 
@@ -525,7 +1002,6 @@ function App() {
       setExperienceLoading(true)
       setExperienceError('')
       setSelectedGalleryImage('')
-      setDetailQuantity(1)
       try {
         const [imagesResult, ritualsResult, recommendationsResult, reviewsResult] =
           await Promise.all([
@@ -577,7 +1053,12 @@ function App() {
           )
         }
 
-        setProductImages(imagesResult.error ? [] : imagesResult.data ?? [])
+        setProductImages(
+          (imagesResult.error ? [] : imagesResult.data ?? []).map((image) => ({
+            ...image,
+            image_url: optimizeStorefrontImageUrl(image.image_url),
+          })),
+        )
         setRitualSteps(ritualsResult.error ? [] : ritualsResult.data ?? [])
         setRecommendedProductIds(
           recommendationsResult.error
@@ -666,12 +1147,24 @@ function App() {
     const description = document.querySelector('meta[name="description"]')
     description?.setAttribute('content', content.metadata.description)
 
-    const root = document.documentElement
+    const root = document.getElementById('top')
     Object.entries(activePalette).forEach(([name, value]) => {
-      root.style.setProperty(name, value)
+      document.documentElement.style.removeProperty(name)
+      if (route.page === 'admin') {
+        root?.style.removeProperty(name)
+      } else {
+        root?.style.setProperty(name, value)
+      }
     })
-    root.style.setProperty('--ff-urbanist', shop.theme.fontFamily)
-    root.style.setProperty('--ff-sora', shop.theme.headingFontFamily)
+    if (route.page === 'admin') {
+      document.documentElement.style.removeProperty('--ff-urbanist')
+      document.documentElement.style.removeProperty('--ff-sora')
+      root?.style.removeProperty('--ff-urbanist')
+      root?.style.removeProperty('--ff-sora')
+    } else {
+      root?.style.setProperty('--ff-urbanist', activeFontFamily)
+      root?.style.setProperty('--ff-sora', activeHeadingFontFamily)
+    }
 
     let favicon = document.querySelector<HTMLLinkElement>('link[rel="icon"]')
     if (!favicon) {
@@ -683,23 +1176,7 @@ function App() {
       store?.favicon_initial.replace(/[^a-z0-9]/gi, '').slice(0, 1) || shop.brand.faviconInitial
     const faviconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="${activePalette['--hoockers-green']}"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="${activePalette['--white']}" font-family="sans-serif" font-size="38" font-weight="700">${faviconInitial}</text></svg>`
     favicon.href = `data:image/svg+xml,${encodeURIComponent(faviconSvg)}`
-  }, [activePalette, brandName, content.metadata.description, content.metadata.title, locale, store?.favicon_initial])
-
-
-  useEffect(() => {
-    try {
-      window.localStorage.setItem('sayara-theme-palette', paletteName)
-    } catch (error) {
-      console.warn('Could not save the selected theme palette on this device.', error)
-    }
-  }, [paletteName])
-
-  useEffect(() => {
-    const settings = store?.settings
-    if (!settings || typeof settings !== 'object' || Array.isArray(settings)) return
-    const savedPalette = settings.theme_palette
-    if (savedPalette === 'beige') setPaletteName('beige')
-  }, [store?.settings])
+  }, [activeFontFamily, activeHeadingFontFamily, activePalette, brandName, content.metadata.description, content.metadata.title, locale, route.page, store?.favicon_initial])
 
 
   const policyRouteType = route.page === 'policy' ? route.policyType : null
@@ -726,6 +1203,11 @@ function App() {
     } else if (route.page === 'payment') {
       document.title = `${content.checkout.paymentTitle} | ${brandName}`
       window.scrollTo({ top: 0 })
+    } else if (route.page === 'order') {
+      document.title = `${content.order.trackTitle} | ${brandName}`
+      window.scrollTo({ top: 0 })
+    } else if (['login', 'profile', 'reset-password'].includes(route.page)) {
+      document.title = `${route.page === 'login' ? accountCopy.login : route.page === 'profile' ? accountCopy.myProfile : accountCopy.resetTitle} | ${brandName}`
     } else if (policyRouteType) {
       const policyTitleMap: Record<PolicyType, string> = {
         privacy: 'Privacy Policy',
@@ -741,16 +1223,20 @@ function App() {
       window.scrollTo({ top: 0 })
     } else if (route.page === 'admin') {
       document.title = `Admin | ${brandName}`
+      // Installing from the admin page creates an app that opens the dashboard.
+      document.querySelector('link[rel="manifest"]')?.setAttribute('href', '/admin-manifest.json')
       window.scrollTo({ top: 0 })
     } else if (window.location.hash) {
       document.getElementById(window.location.hash.slice(1))?.scrollIntoView()
     }
   }, [
+    accountCopy,
     brandName,
     content.cart.cartPageTitle,
     content.catalog.title,
     content.checkout.paymentTitle,
     content.checkout.title,
+    content.order.trackTitle,
     content.product.notFound,
     content.product.wishlistTitle,
     productFound,
@@ -763,45 +1249,60 @@ function App() {
 
 
   useEffect(() => {
-    const updateScrollState = () => setShowBackToTop(window.scrollY > 300)
-    window.addEventListener('scroll', updateScrollState, { passive: true })
-    return () => window.removeEventListener('scroll', updateScrollState)
-  }, [])
-
-
-  useEffect(() => {
     const header = document.querySelector<HTMLElement>('[data-header]')
     let lastScrollPosition = window.scrollY
+    let frameId = 0
+    let backToTopVisible = false
 
-    const updateHeader = () => {
-      if (!header) return
-      if (window.scrollY > 150) header.classList.add('active')
-      else header.classList.remove('active')
+    const updateScrollVisuals = () => {
+      frameId = 0
+      const currentScrollPosition = window.scrollY
 
-      if (lastScrollPosition >= window.scrollY) header.classList.remove('header-hide')
-      else header.classList.add('header-hide')
-      lastScrollPosition = window.scrollY
+      if (header) {
+        header.classList.toggle('active', currentScrollPosition > 150)
+        header.classList.toggle('header-hide', currentScrollPosition > lastScrollPosition)
+      }
+
+      const shouldShowBackToTop = currentScrollPosition > 300
+      if (backToTopVisible !== shouldShowBackToTop) {
+        backToTopVisible = shouldShowBackToTop
+        setShowBackToTop(shouldShowBackToTop)
+      }
+
+      lastScrollPosition = currentScrollPosition
     }
 
-    updateHeader()
-    window.addEventListener('scroll', updateHeader, { passive: true })
-    return () => window.removeEventListener('scroll', updateHeader)
-  }, [])
+    const scheduleScrollUpdate = () => {
+      if (frameId === 0) frameId = window.requestAnimationFrame(updateScrollVisuals)
+    }
 
+    scheduleScrollUpdate()
+    window.addEventListener('scroll', scheduleScrollUpdate, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', scheduleScrollUpdate)
+      if (frameId !== 0) window.cancelAnimationFrame(frameId)
+    }
+  }, [sayaraOriginalActive])
 
   useEffect(() => {
-    const revealSections = () => {
-      document.querySelectorAll<HTMLElement>('[data-section]').forEach((section) => {
-        if (section.getBoundingClientRect().top < window.innerHeight / 2) {
-          section.classList.add('active')
-        }
-      })
+    const sections = document.querySelectorAll<HTMLElement>('[data-section]')
+    if (typeof IntersectionObserver === 'undefined') {
+      sections.forEach((section) => section.classList.add('active'))
+      return
     }
 
-    revealSections()
-    window.addEventListener('scroll', revealSections, { passive: true })
-    return () => window.removeEventListener('scroll', revealSections)
-  }, [])
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight / 2) {
+          entry.target.classList.add('active')
+          observer.unobserve(entry.target)
+        }
+      })
+    }, { rootMargin: '0px 0px -50% 0px' })
+
+    sections.forEach((section) => observer.observe(section))
+    return () => observer.disconnect()
+  }, [route.page, sayaraOriginalActive])
 
 
   useEffect(() => {
@@ -818,6 +1319,54 @@ function App() {
     (sum, product) => sum + product.final_price * cart[product.id],
     0,
   )
+  const selectedCounty = kenyaCounties.find(
+    (county) => county.toLowerCase() === checkoutDetails.county.trim().toLowerCase(),
+  ) ?? ''
+  const deliveryQuoteKey = [storeId, selectedCounty, subtotal, catalogReloadTick].join('|')
+
+  useEffect(() => {
+    const client = supabase
+    if (!client || !storeId || !selectedCounty || subtotal <= 0) return
+    let cancelled = false
+    void client.rpc('quote_delivery_fee', {
+      p_store_id: storeId,
+      p_county: selectedCounty,
+      p_subtotal: subtotal,
+    }).then(({ data, error }) => {
+      if (cancelled) return
+      if (error || !data?.[0]) {
+        console.error('Could not load the delivery fee.', error)
+        setCheckoutError(content.checkout.orderErrors.other)
+        return
+      }
+      setDeliveryQuote({ key: deliveryQuoteKey, fee: Number(data[0].delivery_fee), status: data[0].fee_status })
+    })
+    return () => { cancelled = true }
+  }, [content.checkout.orderErrors.other, deliveryQuoteKey, selectedCounty, storeId, subtotal])
+
+  useEffect(() => {
+    const client = supabase
+    if (!client || !storeId) return
+    let cancelled = false
+    void client
+      .from('delivery_methods')
+      .select('*')
+      .eq('store_id', storeId)
+      .eq('is_active', true)
+      .order('sort_order', { ascending: true })
+      .then(({ data, error }) => {
+        if (error) console.error('Could not load pickup services.', error)
+        if (!cancelled) {
+          setPickupServices((data ?? []).map((method) => ({
+            name: method.name,
+            // Riders (Uber, Bolt) come to the door; parcel services drop at a stage.
+            needsStage: method.needs_stage ?? !/uber|bolt/i.test(method.name),
+          })))
+        }
+      })
+    return () => { cancelled = true }
+  }, [storeId])
+
   const normalizedSearch = search.trim().toLocaleLowerCase(locale)
   const matchesSearch = (product: Product) =>
     !normalizedSearch ||
@@ -825,10 +1374,155 @@ function App() {
       .toLocaleLowerCase(locale)
       .includes(normalizedSearch)
   const allFeaturedProducts = products.filter((product) => product.is_featured)
-  const featuredProducts = allFeaturedProducts.filter(matchesSearch).slice(0, 8)
+  const featuredProducts = sayaraOriginalActive
+    ? [...allFeaturedProducts, ...products.filter((product) => !product.is_featured)]
+        .sort((first, second) => Number(second.final_price > 0) - Number(first.final_price > 0))
+        .slice(0, 16)
+    : allFeaturedProducts.filter(matchesSearch).slice(0, 8)
+  const featuredProductIdsKey = featuredProducts.map((product) => product.id).join(',')
+  const reviewCardProducts =
+    route.page === 'home'
+      ? featuredProducts
+      : route.page === 'catalog'
+        ? products
+        : route.page === 'favorites'
+          ? favoriteProducts
+          : []
+  const reviewCardProductIdsKey = [...new Set(reviewCardProducts.map((product) => product.id))].join(',')
+  const featuredPageCount = Math.ceil(featuredProducts.length / featuredPageSize)
+  const activeFeaturedIndex =
+    activeFeatured.productIdsKey === featuredProductIdsKey
+      ? Math.min(activeFeatured.index, Math.max(featuredPageCount - 1, 0))
+      : 0
+  const catalogImageUrlsByProductId = useMemo(() => {
+    const imagesByProduct = new Map<string, string[]>()
+    catalogImages.forEach((image) => {
+      const images = imagesByProduct.get(image.product_id) ?? []
+      images.push(image.image_url)
+      imagesByProduct.set(image.product_id, images)
+    })
+    return imagesByProduct
+  }, [catalogImages])
+
+  useEffect(() => {
+    const mobileViewport = window.matchMedia('(max-width: 600px)')
+    const tabletViewport = window.matchMedia('(max-width: 860px)')
+    const updatePageSize = () => setFeaturedPageSize(getFeaturedPageSize(themeOneActive))
+    mobileViewport.addEventListener('change', updatePageSize)
+    tabletViewport.addEventListener('change', updatePageSize)
+    return () => {
+      mobileViewport.removeEventListener('change', updatePageSize)
+      tabletViewport.removeEventListener('change', updatePageSize)
+    }
+  }, [themeOneActive])
+
+  const scrollFeaturedProducts = (direction: -1 | 1) => {
+    const track = theme1FeaturedTrackRef.current
+    if (!(track instanceof HTMLElement)) return
+
+    track.scrollBy({
+      left: direction * track.clientWidth,
+      behavior: 'smooth',
+    })
+  }
+
+  const updateFeaturedIndex = () => {
+    if (featuredIndexFrameRef.current !== null) return
+    featuredIndexFrameRef.current = window.requestAnimationFrame(() => {
+      featuredIndexFrameRef.current = null
+      const track = theme1FeaturedTrackRef.current
+      if (!(track instanceof HTMLElement) || track.clientWidth === 0) return
+
+      const index = Math.round(track.scrollLeft / track.clientWidth)
+      const nextIndex = Math.min(index, Math.max(featuredPageCount - 1, 0))
+      setActiveFeatured((current) =>
+        current.productIdsKey === featuredProductIdsKey && current.index === nextIndex
+          ? current
+          : { productIdsKey: featuredProductIdsKey, index: nextIndex },
+      )
+    })
+  }
+
+  useEffect(() => () => {
+    if (featuredIndexFrameRef.current !== null) {
+      window.cancelAnimationFrame(featuredIndexFrameRef.current)
+    }
+  }, [featuredProductIdsKey, route.page])
+
+  const showFeaturedProduct = (index: number) => {
+    const track = theme1FeaturedTrackRef.current
+    if (!(track instanceof HTMLElement)) return
+
+    track.scrollTo({ left: index * track.clientWidth, behavior: 'smooth' })
+  }
+
+  useEffect(() => {
+    const client = supabase
+    const cardReviewRoute =
+      route.page === 'home' || route.page === 'catalog' || route.page === 'favorites'
+    if (
+      (!themeOneActive && !sayaraOriginalActive) ||
+      !cardReviewRoute ||
+      !store ||
+      !client ||
+      !reviewCardProductIdsKey
+    ) return
+
+    let cancelled = false
+    const loadProductCardRatings = async () => {
+      try {
+        const { data, error } = await client
+          .from('product_reviews')
+          .select('product_id,rating')
+          .eq('store_id', store.id)
+          .eq('is_approved', true)
+          .in('product_id', reviewCardProductIdsKey.split(','))
+
+        if (error) {
+          if (isMissingOptionalExperienceTable(error)) {
+            console.warn('Apply migration 20261206144000_add_product_detail_experience.sql to enable product ratings.')
+            return
+          }
+          throw error
+        }
+        if (cancelled) return
+
+        const totals: Record<string, { total: number; count: number }> = {}
+        data.forEach(({ product_id, rating }) => {
+          const current = totals[product_id] ?? { total: 0, count: 0 }
+          totals[product_id] = { total: current.total + rating, count: current.count + 1 }
+        })
+        const summaries: Record<string, ProductReviewSummary> = {}
+        Object.entries(totals).forEach(([productId, { total, count }]) => {
+          summaries[productId] = { average: total / count, count }
+        })
+        setFeaturedReviewSummaries(summaries)
+      } catch (error) {
+        if (cancelled) return
+        console.warn('Could not load product card ratings.', error)
+        setNotice('Product ratings could not be loaded.')
+      }
+    }
+
+    void loadProductCardRatings()
+    return () => {
+      cancelled = true
+    }
+  }, [reviewCardProductIdsKey, route.page, store, themeOneActive, sayaraOriginalActive])
+
   const productTypes = Array.from(new Set(products.map((product) => product.product_type).filter(Boolean)))
   const matchesCategory = (product: Product) => {
+    if (isChicCategory(selectedCategory)) return getChicCategory(product) === selectedCategory
     const type = product.product_type.toLocaleLowerCase(locale)
+    if (themeOneActive && selectedCategory === 'handbags-totes') {
+      return /handbag|tote|mini bag|designer bag/.test(`${product.name} ${type}`.toLocaleLowerCase(locale))
+    }
+    if (themeOneActive && selectedCategory === 'phone-cases-charms') {
+      return /phone|case|charm|accessor/.test(`${product.name} ${type}`.toLocaleLowerCase(locale))
+    }
+    if (themeOneActive && selectedCategory === 'curated-girly-sets') {
+      return /gift|set|bundle|curated/.test(`${product.name} ${type}`.toLocaleLowerCase(locale))
+    }
     if (selectedCategory === 'skincare-beauty') {
       return /skin|beaut|cosmetic|makeup/.test(type)
     }
@@ -843,21 +1537,16 @@ function App() {
   const relatedProducts = recommendedProductIds
     .map((productId) => products.find((product) => product.id === productId))
     .filter((product): product is Product => product !== undefined)
-  const detailPairings = (
-    relatedProducts.filter((product) => product.stock_count > 0)
-  ).slice(0, 3)
-  const detailSimilarProducts = selectedProduct
-    ? products
-        .filter(
-          (product) =>
-            product.id !== selectedProduct.id &&
-            product.stock_count > 0 &&
-            product.product_type === selectedProduct.product_type,
-        )
-        .slice(0, 3)
+  const canBuy = (product: Product) =>
+    product.stock_count > 0 && product.final_price > 0 && !cartProductIds.has(product.id)
+  const detailQuantity = selectedProduct ? cart[selectedProduct.id] ?? 0 : 0
+  // The owner's own picks come first; otherwise products that are really used together.
+  const detailDiscoveryProducts = selectedProduct
+    ? [...new Set([
+        ...relatedProducts.filter((product) => product.stock_count > 0 && product.final_price > 0),
+        ...pairProducts(products.filter((product) => product.stock_count > 0 && product.final_price > 0), [selectedProduct]),
+      ])].slice(0, 3)
     : []
-  const detailDiscoveryProducts =
-    detailPairings.length > 0 ? detailPairings : detailSimilarProducts
   const currentCartRecommendationIds =
     cartRecommendationResult.cartKey === cartProductIdsKey ? cartRecommendationResult.ids : []
   const cartRecommendationError =
@@ -865,15 +1554,15 @@ function App() {
   const configuredCartRecommendations = currentCartRecommendationIds
     .map((productId) => products.find((product) => product.id === productId))
     .filter((product): product is Product => product !== undefined)
-    .filter((product) => product.stock_count > 0 && !cartProductIds.has(product.id))
-  const cartRecommendations = (
-    configuredCartRecommendations.length > 0
-      ? configuredCartRecommendations
-      : products.filter(
-          (product) =>
-            product.is_featured && product.stock_count > 0 && !cartProductIds.has(product.id),
-        )
-  ).slice(0, 4)
+    .filter(canBuy)
+  const bagProducts = [...cartProductIds]
+    .reverse()
+    .map((productId) => products.find((product) => product.id === productId))
+    .filter((product): product is Product => product !== undefined)
+  const cartRecommendations = [...new Set([
+    ...configuredCartRecommendations,
+    ...pairProducts(products.filter(canBuy), bagProducts),
+  ])].slice(0, 4)
   const averageRating =
     productReviews.length > 0
       ? productReviews.reduce((sum, review) => sum + review.rating, 0) / productReviews.length
@@ -882,7 +1571,9 @@ function App() {
     freeDeliveryThreshold > 0 ? Math.min(subtotal / freeDeliveryThreshold, 1) * 100 : 0
   const amountToFreeDelivery = Math.max(freeDeliveryThreshold - subtotal, 0)
   const selectedProductImages = selectedProduct
-    ? productImages.filter((image) => image.product_id === selectedProduct.id)
+    ? productImages
+        .filter((image) => image.product_id === selectedProduct.id)
+        .map((image) => sayaraOriginalActive ? { ...image, image_url: chicImage(image.image_url) } : image)
     : []
   const productGalleryCandidates = selectedProduct
     ? [selectedProduct.image_url, ...selectedProductImages.map((image) => image.image_url)]
@@ -941,12 +1632,56 @@ function App() {
   }
 
   const getAvailableQuantity = (product: Product) =>
-    Math.max(product.stock_count - (cart[product.id] ?? 0), 0)
+    product.final_price > 0 ? Math.max(product.stock_count - (cart[product.id] ?? 0), 0) : 0
 
   const getAddToCartLabel = (product: Product) => {
-    if (product.stock_count <= 0) return content.product.outOfStock
+    if (product.stock_count <= 0 || product.final_price <= 0) return content.product.outOfStock
     if (getAvailableQuantity(product) <= 0) return content.cart.inBag
     return content.labels.addToCart
+  }
+
+  const buyAgain = (items: { productId: string; quantity: number; variant: string }[]) => {
+    const available = items.filter(({ productId }) => {
+      const product = products.find((item) => item.id === productId)
+      return product && product.stock_count > 0 && product.final_price > 0
+    })
+    setCart((current) => {
+      const next = { ...current }
+      for (const { productId, quantity } of available) {
+        const stock = products.find((item) => item.id === productId)?.stock_count ?? 0
+        next[productId] = Math.min(Math.max(quantity, next[productId] ?? 0), stock)
+      }
+      return next
+    })
+    setCartVariants((current) => ({
+      ...current,
+      ...Object.fromEntries(available.filter((item) => item.variant).map((item) => [item.productId, item.variant])),
+    }))
+    setCartOpen(true)
+  }
+
+  /** The bag and wishlist stay with the account; this device is left empty for the next person. */
+  const signOutCustomer = async () => {
+    if (!supabase) return
+    if (listsUserId && store) {
+      await saveMyLists(store.id, { wishlist: favorites, bag: cart, variants: cartVariants }).catch((error: unknown) => {
+        console.error('Could not save the bag and wishlist to the account.', error)
+      })
+    }
+    const { error } = await supabase.auth.signOut({ scope: 'local' })
+    if (error) console.error('Could not end the session on the server.', error)
+    setListsUserId('')
+    setFavorites([])
+    setCart({})
+    setCartVariants({})
+    setCheckoutDetails(emptyCheckoutDetails)
+    forgetLastOrder(storeSlug)
+    try {
+      window.localStorage.removeItem(`sayara-synced-account:${storeSlug}`)
+    } catch (storageError) {
+      console.warn('Could not forget the synced account on this device.', storageError)
+    }
+    navigate('/', { replace: true })
   }
 
   const toggleFavorite = (product: Product) => {
@@ -960,7 +1695,7 @@ function App() {
   }
 
   const addToCart = (product: Product, quantity = 1, origin?: HTMLElement) => {
-    const availableQuantity = product.stock_count - (cart[product.id] ?? 0)
+    const availableQuantity = getAvailableQuantity(product)
     if (availableQuantity <= 0 || quantity > availableQuantity) {
       setNotice(content.labels.stockLimitReached)
       return
@@ -982,6 +1717,13 @@ function App() {
       })
     }
     changeQuantity(product, quantity)
+    const options = getProductVariants(product)
+    if (options.length > 1) {
+      setCartVariants({
+        ...cartVariants,
+        [product.id]: options.includes(selectedVariant) ? selectedVariant : options[0],
+      })
+    }
     setRecentlyAddedId(product.id)
     setNotice('')
   }
@@ -1033,32 +1775,79 @@ function App() {
   }
 
   const recentlyAddedProduct = products.find((product) => product.id === recentlyAddedId)
-  const drawerSuggestions = relatedProducts.filter(
-    (product) => product.stock_count > 0 && !cart[product.id],
+  const drawerPairing = cartRecommendations[0]
+
+  const pairing = (product: Product) => (
+    <ChicPairing
+      product={product}
+      format={formatPrice}
+      quantity={cart[product.id] ?? 0}
+      addLabel={content.labels.addToCart}
+      onNavigate={(event) => {
+        closeCart()
+        handleNavigation(event)
+      }}
+      onAdd={(origin) => addToCart(product, 1, origin)}
+    />
   )
-  const drawerRecommendations = (
-    drawerSuggestions.length > 0
-      ? drawerSuggestions
-      : products.filter((product) => product.stock_count > 0 && !cart[product.id] && product.is_featured)
-  ).slice(0, 2)
 
   const productCard = (product: Product, inGrid = false) => {
     const failedImages = failedProductGalleryImages[product.id] ?? []
+    if (sayaraOriginalActive) {
+      return (
+        <ChicProductCard
+          key={product.id}
+          product={product}
+          imageUrl={[product.image_url, ...(catalogImageUrlsByProductId.get(product.id) ?? [])]
+            .find((imageUrl) => imageUrl && !failedImages.includes(imageUrl))}
+          quantity={cart[product.id] ?? 0}
+          favorite={favorites.includes(product.id)}
+          copy={chicCopy}
+          format={formatPrice}
+          labels={{
+            favorite: content.accessibility.toggleFavorite,
+            imageUnavailable: content.product.imageUnavailable,
+          }}
+          inquiryUrl={productInquiryUrl(product)}
+          onNavigate={handleNavigation}
+          onAdd={(origin) => addToCart(product, 1, origin)}
+          onChange={(change) => changeQuantity(product, change)}
+          onToggleFavorite={() => toggleFavorite(product)}
+          onImageError={(imageUrl) => markProductGalleryImageFailed(product.id, imageUrl)}
+        />
+      )
+    }
     const productImageUrls = [
       product.image_url,
-      ...catalogImages
-        .filter((image) => image.product_id === product.id)
-        .map((image) => image.image_url),
+      ...(catalogImageUrlsByProductId.get(product.id) ?? []),
     ].filter(
       (imageUrl, index, imageUrls) =>
         imageUrl && imageUrls.indexOf(imageUrl) === index && !failedImages.includes(imageUrl),
     )
-    const [primaryImageUrl, secondaryImageUrl] = productImageUrls
+    const selectedImageIndex = themeOneActive
+      ? Math.min(productCardImageIndexes[product.id] ?? 0, Math.max(productImageUrls.length - 1, 0))
+      : 0
+    const primaryImageUrl = productImageUrls[selectedImageIndex]
+    const secondaryImageUrl = themeOneActive
+      ? undefined
+      : productImageUrls.find((imageUrl, index) => index > 0 && imageUrl !== primaryImageUrl)
+    const reviewSummary = featuredReviewSummaries[product.id]
+    const displayCardDescription =
+      /^test fixture|^preview listing/i.test(product.description.trim())
+        ? product.product_type
+        : product.description
 
     return (
     <li className={`scrollbar-item${inGrid ? ' product-grid-item' : ''}`} key={product.id}>
-      <article className="shop-card">
+      <article
+        className={`shop-card${themeOneActive ? ' theme1-product-card' : ''}`}
+      >
         <div className={`card-banner img-holder product-image-holder${secondaryImageUrl ? ' has-secondary-image' : ''}`}>
+          {themeOneActive && (
+            <span className="theme1-product-badge">
+              {product.is_featured ? content.theme1.featuredBadge : content.theme1.curatedBadge}
+            </span>
+          )}
           {product.is_featured && product.sort_order % 3 !== 1 && (
             <svg
               className={`product-bow bow-position-${product.sort_order % 3}`}
@@ -1078,6 +1867,7 @@ function App() {
               <img
                 src={primaryImageUrl}
                 loading="lazy"
+                decoding="async"
                 alt={product.name}
                 className="img-cover product-image-primary"
                 onError={() => markProductGalleryImageFailed(product.id, primaryImageUrl)}
@@ -1091,6 +1881,7 @@ function App() {
               <img
                 src={secondaryImageUrl}
                 loading="lazy"
+                decoding="async"
                 alt=""
                 className="img-cover product-image-secondary"
                 aria-hidden="true"
@@ -1116,39 +1907,104 @@ function App() {
             </button>
           </div>
         </div>
-        <div className="card-content">
-          <div className="price">
-            {product.base_price > product.final_price && (
-              <del className="del">{formatPrice.format(product.base_price)}</del>
-            )}
-            <span className="span">{formatPrice.format(product.final_price)}</span>
+        {themeOneActive && (
+          <div className="theme1-image-pagination" role="group" aria-label={`Images of ${product.name}`}>
+            {productImageUrls.map((_, index) => (
+              <button
+                className={index === selectedImageIndex ? 'is-active' : ''}
+                type="button"
+                key={`${product.id}-image-${index}`}
+                aria-label={content.theme1.imageNumberLabel
+                  .replace('{current}', String(index + 1))
+                  .replace('{total}', String(productImageUrls.length))}
+                aria-pressed={index === selectedImageIndex}
+                onClick={() => setProductCardImageIndexes((current) => ({ ...current, [product.id]: index }))}
+              />
+            ))}
           </div>
-          <div className="product-card-actions">
-            <button
-              className="product-text-action"
-              type="button"
-              disabled={getAvailableQuantity(product) <= 0}
-              aria-label={`${getAddToCartLabel(product)}: ${product.name}`}
-              onClick={(event) => addToCart(product, 1, event.currentTarget)}
-            >
-              {getAddToCartLabel(product)}
-            </button>
-            {productInquiryUrl(product) && (
-              <a
-                className="product-whatsapp-action"
-                href={productInquiryUrl(product)}
-                target="_blank"
-                rel="noreferrer"
-                aria-label={`Ask about ${product.name} on WhatsApp`}
+        )}
+        {themeOneActive ? (
+          <div className="card-content theme1-product-content">
+            <h3 className="theme1-product-title">
+              <a href={`/products/${product.id}`} onClick={handleNavigation}>{product.name}</a>
+            </h3>
+            <p className="theme1-product-description">{displayCardDescription}</p>
+            {reviewSummary ? (
+              <div
+                className="theme1-product-rating"
+                aria-label={`${reviewSummary.average.toFixed(1)} out of 5, ${reviewSummary.count} reviews`}
               >
-                <FaWhatsapp aria-hidden="true" />
-              </a>
+                <span aria-hidden="true">★</span>
+                <strong>{reviewSummary.average.toFixed(1)}</strong>
+                <small>({reviewSummary.count})</small>
+              </div>
+            ) : (
+              <p className="theme1-product-rating theme1-no-ratings">{content.theme1.noRatings}</p>
             )}
+            <div className="price">
+              {product.base_price > product.final_price && (
+                <del className="del">{formatPrice.format(product.base_price)}</del>
+              )}
+              <span className="span">{formatPrice.format(product.final_price)}</span>
+            </div>
+            <div className="product-card-actions">
+              <button
+                className="product-text-action"
+                type="button"
+                disabled={getAvailableQuantity(product) <= 0}
+                aria-label={`${getAddToCartLabel(product)}: ${product.name}`}
+                onClick={(event) => addToCart(product, 1, event.currentTarget)}
+              >
+                {getAddToCartLabel(product)}
+              </button>
+              {productInquiryUrl(product) && (
+                <a
+                  className="product-whatsapp-action"
+                  href={productInquiryUrl(product)}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={`Ask about ${product.name} on WhatsApp`}
+                >
+                  <FaWhatsapp aria-hidden="true" />
+                </a>
+              )}
+            </div>
           </div>
-          <h3>
-            <a href={`/products/${product.id}`} onClick={handleNavigation} className="card-title">{product.name}</a>
-          </h3>
-        </div>
+        ) : (
+          <div className="card-content">
+            <div className="price">
+              {product.base_price > product.final_price && (
+                <del className="del">{formatPrice.format(product.base_price)}</del>
+              )}
+              <span className="span">{formatPrice.format(product.final_price)}</span>
+            </div>
+            <div className="product-card-actions">
+              <button
+                className="product-text-action"
+                type="button"
+                disabled={getAvailableQuantity(product) <= 0}
+                aria-label={`${getAddToCartLabel(product)}: ${product.name}`}
+                onClick={(event) => addToCart(product, 1, event.currentTarget)}
+              >
+                {getAddToCartLabel(product)}
+              </button>
+              {productInquiryUrl(product) && (
+                <a
+                  className="product-whatsapp-action"
+                  href={productInquiryUrl(product)}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={`Ask about ${product.name} on WhatsApp`}
+                >
+                  <FaWhatsapp aria-hidden="true" />
+                </a>
+              )}
+            </div>
+            <h3>
+              <a href={`/products/${product.id}`} onClick={handleNavigation} className="card-title">{product.name}</a>
+            </h3>
+          </div>
+        )}
       </article>
     </li>
     )
@@ -1184,11 +2040,11 @@ function App() {
         <div className="catalog-heading">
           <div>
             <p className="section-kicker">{content.catalog.eyebrow}</p>
-            <h1 className="h1">{content.catalog.title}</h1>
+            <h1 className="h1">{sayaraOriginalActive && isChicCategory(selectedCategory) ? chicCopy.categories[selectedCategory] : content.catalog.title}</h1>
             <p className="catalog-description">{content.catalog.description}</p>
           </div>
-          {!productsLoading && !productError && (
-            <span className="catalog-count">{products.length} {content.catalog.productsCount}</span>
+          {!productsLoading && !productError && (!sayaraOriginalActive || catalogProducts.length > 0) && (
+            <span className="catalog-count">{sayaraOriginalActive ? catalogProducts.length : products.length} {content.catalog.productsCount}</span>
           )}
         </div>
         <form className="catalog-search" onSubmit={(event) => event.preventDefault()}>
@@ -1211,7 +2067,17 @@ function App() {
             >
               {content.catalog.allCategories}
             </button>
-            {productTypes.map((productType) => (
+            {sayaraOriginalActive ? chicCategoryIds.map((category) => (
+              <button
+                className={`category-chip${selectedCategory === category ? ' is-active' : ''}`}
+                type="button"
+                aria-pressed={selectedCategory === category}
+                key={category}
+                onClick={() => setSelectedCategory(category)}
+              >
+                {chicCopy.categories[category]}
+              </button>
+            )) : productTypes.map((productType) => (
               <button
                 className={`category-chip${selectedCategory === productType ? ' is-active' : ''}`}
                 type="button"
@@ -1224,16 +2090,20 @@ function App() {
             ))}
           </div>
         )}
-        {productsLoading ? (
+        {productsLoading && sayaraOriginalActive ? (
+          <ChicLoader label={content.shop.loadingProducts} />
+        ) : productsLoading ? (
           <p className="empty-results" role="status">{content.shop.loadingProducts}</p>
         ) : productError ? (
           <p className="empty-results" role="alert">
             {content.shop.productLoadError}: {productError}
           </p>
         ) : catalogProducts.length > 0 ? (
-          <ul className="product-grid">
+          <ul className={sayaraOriginalActive ? 'chic-grid' : 'product-grid'}>
             {catalogProducts.map((product) => productCard(product, true))}
           </ul>
+        ) : sayaraOriginalActive && !normalizedSearch ? (
+          <ChicEmpty copy={chicCopy} whatsappUrl={whatsappPhone ? whatsappUrl : ''} />
         ) : (
           <p className="empty-results">{content.catalog.noResults}</p>
         )}
@@ -1316,6 +2186,7 @@ function App() {
                       key={activeImageUrl}
                       src={activeImageUrl}
                       alt={activeImageAlt}
+                      decoding="async"
                       onError={() => markProductGalleryImageFailed(selectedProduct.id, activeImageUrl)}
                     />
                   ) : (
@@ -1369,7 +2240,7 @@ function App() {
                 </div>
                 <h1 className="h1">{selectedProduct.name}</h1>
                 {productReviews.length > 0 && (
-                  <a className="product-rating-summary" href="#product-reviews">
+                  <p className="product-rating-summary">
                     <span aria-label={`${averageRating.toFixed(1)} ${content.labels.outOfFive}`}>
                       {Array.from({ length: 5 }, (_, index) => (
                         <FiStar
@@ -1381,15 +2252,22 @@ function App() {
                     </span>
                     <span>
                       {averageRating.toFixed(1)} · {productReviews.length} {content.labels.reviews}
-                      {' · '}{store?.country || 'Kenya'}
                     </span>
-                  </a>
+                  </p>
+                )}
+                {sayaraOriginalActive && !experienceLoading && !experienceError && productReviews.length === 0 && (
+                  <p className="product-rating-summary is-empty">
+                    <span aria-hidden="true">
+                      {Array.from({ length: 5 }, (_, index) => <FiStar className="rating-star" key={index} />)}
+                    </span>
+                    <span>{content.product.noReviews}</span>
+                  </p>
                 )}
                 <div className="product-detail-price">
                   {selectedProduct.base_price > selectedProduct.final_price && (
                     <del>{formatPrice.format(selectedProduct.base_price)}</del>
                   )}
-                  <strong>{formatPrice.format(selectedProduct.final_price)}</strong>
+                  <strong>{sayaraOriginalActive && selectedProduct.final_price <= 0 ? chicCopy.soldOut : formatPrice.format(selectedProduct.final_price)}</strong>
                 </div>
                 {selectedProductDescription && (
                   <p className="product-detail-description">{selectedProductDescription}</p>
@@ -1398,10 +2276,7 @@ function App() {
                   <p className="product-preview-note">{content.product.previewNotice}</p>
                 )}
                 {selectedProduct.volume_label && (() => {
-                  const variants = selectedProduct.volume_label
-                    .split(/[/|,]+/)
-                    .map((v) => v.trim())
-                    .filter(Boolean)
+                  const variants = getProductVariants(selectedProduct)
                   if (variants.length > 1) {
                     const activeVariant = variants.includes(selectedVariant)
                       ? selectedVariant
@@ -1426,30 +2301,27 @@ function App() {
                 {selectedProduct.key_benefit && (
                   <p className="product-key-benefit">{selectedProduct.key_benefit}</p>
                 )}
-                {selectedProduct.stock_count > 0 ? (
+                {selectedProduct.stock_count > 0 && selectedProduct.final_price > 0 ? (
                   <p className="product-stock"><span aria-hidden="true" />{content.product.inStock}</p>
                 ) : (
                   <p className="product-stock is-unavailable">{content.product.outOfStock}</p>
                 )}
                 <div className="product-detail-actions">
-                  <div className="quantity-stepper" aria-label={content.accessibility.increaseQuantity}>
+                  <div className="quantity-stepper" role="group" aria-label={content.cart.quantity}>
                     <button
                       type="button"
                       aria-label={content.accessibility.decreaseQuantity}
-                      disabled={detailQuantity <= 1}
-                      onClick={() => setDetailQuantity((quantity) => Math.max(1, quantity - 1))}
+                      disabled={detailQuantity <= 0}
+                      onClick={() => changeQuantity(selectedProduct, -1)}
                     >
                       <FiMinus aria-hidden="true" />
                     </button>
-                    <span>{detailQuantity}</span>
+                    <span aria-live="polite" key={detailQuantity}>{detailQuantity}</span>
                     <button
                       type="button"
                       aria-label={content.accessibility.increaseQuantity}
-                      disabled={detailQuantity >= getAvailableQuantity(selectedProduct)}
-                      onClick={() => setDetailQuantity((quantity) => Math.min(
-                        getAvailableQuantity(selectedProduct),
-                        quantity + 1,
-                      ))}
+                      disabled={getAvailableQuantity(selectedProduct) <= 0}
+                      onClick={(event) => addToCart(selectedProduct, 1, event.currentTarget)}
                     >
                       <FiPlus aria-hidden="true" />
                     </button>
@@ -1457,11 +2329,13 @@ function App() {
                   <button
                     className="btn btn-primary product-add-button"
                     type="button"
-                    disabled={detailQuantity > getAvailableQuantity(selectedProduct)}
-                    onClick={(event) => addToCart(selectedProduct, detailQuantity, event.currentTarget)}
+                    disabled={detailQuantity === 0 && getAvailableQuantity(selectedProduct) <= 0}
+                    onClick={(event) => detailQuantity > 0
+                      ? setCartOpen(true)
+                      : addToCart(selectedProduct, 1, event.currentTarget)}
                   >
                     <FiShoppingBag aria-hidden="true" />
-                    {getAddToCartLabel(selectedProduct)}
+                    {detailQuantity > 0 ? content.cart.viewBag : getAddToCartLabel(selectedProduct)}
                   </button>
                 </div>
                 <div className="product-detail-secondary-actions">
@@ -1495,21 +2369,23 @@ function App() {
                 <p className="product-delivery-note">{content.checkout.deliveryAcrossKenya}</p>
               </div>
             </article>
-            {selectedProduct.stock_count > 0 && (
+            {selectedProduct.stock_count > 0 && selectedProduct.final_price > 0 && (
               <div className="mobile-product-buy-bar">
-                <strong>{formatPrice.format(selectedProduct.final_price)}</strong>
+                <strong>{sayaraOriginalActive && selectedProduct.final_price <= 0 ? chicCopy.soldOut : formatPrice.format(selectedProduct.final_price)}</strong>
                 <button
                   className="btn btn-primary"
                   type="button"
-                  disabled={detailQuantity > getAvailableQuantity(selectedProduct)}
-                  onClick={(event) => addToCart(selectedProduct, detailQuantity, event.currentTarget)}
+                  disabled={detailQuantity === 0 && getAvailableQuantity(selectedProduct) <= 0}
+                  onClick={(event) => detailQuantity > 0
+                    ? setCartOpen(true)
+                    : addToCart(selectedProduct, 1, event.currentTarget)}
                 >
                   <FiShoppingBag aria-hidden="true" />
-                  {getAddToCartLabel(selectedProduct)}
+                  {detailQuantity > 0 ? content.cart.viewBag : getAddToCartLabel(selectedProduct)}
                 </button>
               </div>
             )}
-            {experienceLoading && <p className="empty-results" role="status">{content.product.loadingDetails}</p>}
+            {experienceLoading && !sayaraOriginalActive && <p className="empty-results" role="status">{content.product.loadingDetails}</p>}
             {experienceError && (
               <p className="empty-results" role="alert">
                 {content.product.detailsLoadError}: {experienceError}
@@ -1564,25 +2440,27 @@ function App() {
             )}
             {detailDiscoveryProducts.length > 0 && (
               <section className="related-products">
+                {sayaraOriginalActive ? (
+                  <h2 className="chic-pairs-title">{content.product.pairsWith}</h2>
+                ) : (
                 <div className="title-wrapper">
                   <div>
-                    <p className="section-kicker">
-                      {detailPairings.length > 0 ? content.product.pairsWith : content.product.similarProducts}
-                    </p>
-                    <h2 className="h2 section-title">
-                      {detailPairings.length > 0 ? content.product.relatedProducts : content.product.similarProducts}
-                    </h2>
-                    <p className="product-pairing-description">
-                      {detailPairings.length > 0
-                        ? content.product.pairingDescription
-                        : content.product.similarProductsDescription}
-                    </p>
+                    <h2 className="h2 section-title">{content.product.pairsWith}</h2>
+                    <p className="product-pairing-description">{content.product.pairingDescription}</p>
                   </div>
                   <a href="/products" onClick={handleNavigation} className="btn-link">
                     <span>{content.labels.shopAll}</span>
                     <FiArrowRight aria-hidden="true" />
                   </a>
                 </div>
+                )}
+                {sayaraOriginalActive ? (
+                  <ul className="chic-pairs">
+                    {detailDiscoveryProducts.map((product) => (
+                      <li key={product.id}>{pairing(product)}</li>
+                    ))}
+                  </ul>
+                ) : (
                 <ul className="product-pairing-grid">
                   {detailDiscoveryProducts.map((product) => {
                     const imageUnavailable =
@@ -1633,41 +2511,9 @@ function App() {
                     )
                   })}
                 </ul>
+                )}
               </section>
             )}
-            <section className="product-reviews" id="product-reviews">
-              <div className="title-wrapper">
-                <div>
-                  <p className="section-kicker">{content.product.reviews}</p>
-                  <h2 className="h2 section-title">{content.product.reviews}</h2>
-                </div>
-                {productReviews.length > 0 && <span>{averageRating.toFixed(1)} / 5 · {productReviews.length}</span>}
-              </div>
-              {productReviews.length > 0 ? (
-                <ul className="review-grid">
-                  {productReviews.map((review) => (
-                    <li className="review-card" key={review.id}>
-                      <div className="review-stars" aria-label={`${review.rating} ${content.labels.outOfFive}`}>
-                        {Array.from({ length: 5 }, (_, index) => (
-                          <FiStar key={index} className={index < review.rating ? 'rating-star is-filled' : 'rating-star'} aria-hidden="true" />
-                        ))}
-                      </div>
-                      {review.title && <h3>{review.title}</h3>}
-                      <p>{review.body}</p>
-                      {review.customer_photo_url && review.photo_consent && (
-                        <img className="review-customer-photo" src={review.customer_photo_url} alt={content.product.customerPhoto} loading="lazy" />
-                      )}
-                      <div className="review-attribution">
-                        <strong>{review.display_name}</strong>
-                        {review.verified_purchase && <span>{content.product.verifiedPurchase}</span>}
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              ) : !experienceLoading && !experienceError ? (
-                <p className="empty-results">{content.product.noReviews}</p>
-              ) : null}
-            </section>
           </>
         ) : (
           <div className="product-not-found">
@@ -1774,7 +2620,16 @@ function App() {
     </section>
   )
 
-  const isKenyanPhone = (value: string) => /^254[17]\d{8}$/.test(value.replace(/\D/g, ''))
+  const getVariantLabel = (product: Product) =>
+    getProductVariants(product).length > 1 && cartVariants[product.id] ? ` (${cartVariants[product.id]})` : ''
+
+  const isKenyanPhone = (value: string) => normalizeKenyanPhone(value) !== ''
+  const selectedPickup = checkoutDetails.deliveryMethod === 'pickup'
+    ? pickupServices.find((service) => service.name === checkoutDetails.pickupProvider)
+    : undefined
+  const riderDelivery = Boolean(selectedPickup && !selectedPickup.needsStage)
+  const countyTowns = selectedCounty ? townsByCounty[selectedCounty] ?? [] : []
+  const payPhone = mpesaPhone || checkoutDetails.phone
   const recipientDetailsComplete =
     checkoutDetails.recipientType === 'self' ||
     Boolean(
@@ -1789,25 +2644,163 @@ function App() {
         isKenyanPhone(checkoutDetails.phone) &&
         recipientDetailsComplete,
     ) &&
-    (checkoutDetails.deliveryMethod === 'pickup'
-      ? false
-      : Boolean(
-          kenyaCounties.some(
-            (county) => county.toLowerCase() === checkoutDetails.county.trim().toLowerCase(),
-          ) &&
-            checkoutDetails.town.trim() &&
-            checkoutDetails.address.trim(),
-        ))
+    (checkoutDetails.deliveryMethod === 'delivery' || Boolean(selectedPickup)) &&
+    (!selectedPickup?.needsStage || Boolean(checkoutDetails.deliveryWindow)) &&
+    Boolean(selectedCounty && checkoutDetails.town.trim() && checkoutDetails.address.trim())
 
   const mapSearchUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
     [checkoutDetails.town, checkoutDetails.county].filter(Boolean).join(', ') || 'Kenya',
   )}`
-  const pickupProviderOptions = [
-    ['pickup_mtaani', content.checkout.pickupMtaani],
-    ['super_metro', content.checkout.superMetro],
-    ['lopha', content.checkout.lopha],
-    ['uber_bolt', content.checkout.uberBolt],
-  ] as const
+  const deliverySummary = [
+    checkoutDetails.deliveryMethod === 'pickup' ? checkoutDetails.pickupProvider : '',
+    checkoutDetails.address,
+    checkoutDetails.town,
+    selectedCounty,
+    selectedPickup?.needsStage ? checkoutDetails.deliveryWindow : '',
+  ].filter(Boolean).join(', ')
+  const quoteReady = deliveryQuote?.key === deliveryQuoteKey
+  const deliveryFee = quoteReady ? deliveryQuote.fee : 0
+  const orderTotal = subtotal + deliveryFee
+  const deliveryFeeLabel = !quoteReady || deliveryQuote.status === 'to_confirm'
+    ? content.checkout.deliveryToConfirm
+    : deliveryQuote.status === 'free'
+      ? content.checkout.freeDelivery
+      : formatPrice.format(deliveryFee)
+
+  const handlePlaceOrder = async () => {
+    if (!store || placingOrder || !checkoutDetailsComplete) return
+    if (paymentMethod === 'mpesa' && !isKenyanPhone(payPhone)) {
+      setCheckoutError(content.order.pay.errors.INVALID_PHONE)
+      return
+    }
+    const items = cartItems.map((product) => ({
+      product_id: product.id,
+      quantity: cart[product.id],
+      variant: getProductVariants(product).length > 1 ? cartVariants[product.id] ?? '' : '',
+    }))
+    const isGift = checkoutDetails.recipientType === 'gift'
+    const phoneNumber = normalizeKenyanPhone(checkoutDetails.phone)
+    const details = {
+      full_name: checkoutDetails.fullName,
+      email: checkoutDetails.email,
+      phone: phoneNumber,
+      payment_method: paymentMethod,
+      delivery_method: checkoutDetails.deliveryMethod,
+      pickup_provider: checkoutDetails.pickupProvider,
+      country: checkoutDetails.country,
+      delivery_window: selectedPickup?.needsStage ? checkoutDetails.deliveryWindow : '',
+      delivery_contact: riderDelivery ? checkoutDetails.deliveryContact || `${checkoutDetails.phone} · ${checkoutDetails.email}` : '',
+      county: selectedCounty,
+      town: checkoutDetails.town,
+      address: checkoutDetails.address,
+      instructions: checkoutDetails.instructions,
+      recipient_name: isGift ? checkoutDetails.recipientName : '',
+      recipient_email: isGift ? checkoutDetails.recipientEmail : '',
+      recipient_phone: isGift ? checkoutDetails.recipientPhone : '',
+      recipient_note: isGift ? checkoutDetails.recipientNote : '',
+    }
+    // Retrying the same order reuses its token, so the server never creates it twice.
+    const attemptKey = JSON.stringify([items, details])
+    if (checkoutAttempt.current.key !== attemptKey) {
+      checkoutAttempt.current = { key: attemptKey, token: window.crypto.randomUUID() }
+    }
+
+    setPlacingOrder(true)
+    setCheckoutError('')
+    try {
+      const placed = await placeStoreOrder({
+        storeId: store.id,
+        checkoutToken: checkoutAttempt.current.token,
+        items,
+        details,
+        expectedTotal: orderTotal,
+      })
+      saveLastOrder(storeSlug, { orderNumber: placed.order_number, phone: phoneNumber })
+      checkoutAttempt.current = { key: '', token: '' }
+      if (paymentMethod !== 'cash_on_delivery') requestAutoPay(placed.order_number, paymentMethod === 'mpesa' ? normalizeKenyanPhone(payPhone) : '')
+      setCart({})
+      navigate('/order-received')
+      setCatalogReloadTick((tick) => tick + 1)
+    } catch (error) {
+      console.error('Could not place the order.', error)
+      const message = getErrorMessage(error)
+      const errors = content.checkout.orderErrors
+      const code = (['OUT_OF_STOCK', 'PRICE_CHANGED', 'PRODUCT_UNAVAILABLE', 'TOO_MANY_ORDERS', 'INVALID_EMAIL'] as const)
+        .find((candidate) => message.includes(candidate)) ?? 'other'
+      setCheckoutError(errors[code].replace('{product}', message.split('OUT_OF_STOCK: ')[1] ?? ''))
+      if (['OUT_OF_STOCK', 'PRICE_CHANGED', 'PRODUCT_UNAVAILABLE'].includes(code)) {
+        setCatalogReloadTick((tick) => tick + 1)
+      }
+    } finally {
+      setPlacingOrder(false)
+    }
+  }
+
+  const editCheckout = (changes: Partial<CheckoutDetails>) => {
+    setCheckoutError('')
+    setCheckoutDetails((details) => ({ ...details, ...changes }))
+  }
+  const checkoutField = (
+    name: Exclude<keyof CheckoutDetails, 'recipientType' | 'deliveryMethod' | 'pickupProvider'>,
+    label: string,
+    Icon: IconType,
+    options: InputHTMLAttributes<HTMLInputElement> & { multiline?: boolean } = {},
+  ) => {
+    const { multiline, ...inputProps } = options
+    return (
+      <label>
+        {label}
+        <span className={`checkout-input${multiline ? ' is-multiline' : ''}`}>
+          <Icon aria-hidden="true" />
+          {multiline ? (
+            <textarea
+              rows={2}
+              value={checkoutDetails[name]}
+              onChange={(event) => editCheckout({ [name]: event.target.value })}
+            />
+          ) : (
+            <input
+              {...inputProps}
+              value={checkoutDetails[name]}
+              onChange={(event) => editCheckout({ [name]: event.target.value })}
+            />
+          )}
+        </span>
+      </label>
+    )
+  }
+  const contactComplete =
+    Boolean(checkoutDetails.fullName.trim() && checkoutDetails.email.trim()) &&
+    isKenyanPhone(checkoutDetails.phone) &&
+    recipientDetailsComplete
+  const checkoutSteps = (
+    <ol className="checkout-progress" aria-label={content.checkout.title}>
+      {([
+        [content.checkout.information, PiUserLight, contactComplete],
+        [content.checkout.deliveryFee, PiTruckLight, checkoutDetailsComplete],
+        [content.checkout.payment, PiWalletLight, false],
+      ] as const).map(([label, Icon, complete], index) => {
+        const current = route.page === 'payment' ? index === 2 : !complete && (index === 0 || (index === 1 && contactComplete))
+        return (
+          <li
+            className={complete ? 'is-complete' : current ? 'is-current' : ''}
+            aria-current={current ? 'step' : undefined}
+            key={label}
+          >
+            <span aria-hidden="true">{complete ? <PiCheckBold /> : <Icon />}</span>
+            {label}
+          </li>
+        )
+      })}
+    </ol>
+  )
+  const checkoutSummaryItems = cartItems.map((product) => (
+    <div className="checkout-summary-line" key={product.id}>
+      {sayaraOriginalActive && <img src={product.image_url} alt="" />}
+      <span>{product.name}{getVariantLabel(product)} × {cart[product.id]}</span>
+      <strong>{formatPrice.format(product.final_price * cart[product.id])}</strong>
+    </div>
+  ))
 
   const checkoutPage = (
     <section className="section checkout-page">
@@ -1817,15 +2810,15 @@ function App() {
           {content.cart.cartPageTitle}
         </a>
         <div className="checkout-heading">
-          <p className="section-kicker">01 · {content.checkout.information}</p>
-          <h1 className="h1">{content.checkout.title}, lovely ♡</h1>
-          <p>{content.checkout.subtitle}</p>
+          <h1 className="h1">{content.checkout.title}</h1>
+          <p>
+            {content.checkout.subtitle}
+            {account.sessionReady && !account.signedIn && (
+              <> {accountCopy.checkoutPrompt} <a className="account-inline-link" href="/login?next=/checkout" onClick={handleNavigation}>{accountCopy.login}</a>. {accountCopy.checkoutPromptText}</>
+            )}
+          </p>
         </div>
-        <div className="checkout-progress" aria-label={content.checkout.title}>
-          <span className="is-complete">01 · {content.checkout.information}</span>
-          <span className="is-current">02 · {content.checkout.delivery}</span>
-          <span>03 · {content.checkout.paymentTitle}</span>
-        </div>
+        {cartItems.length > 0 && checkoutSteps}
         {cartItems.length === 0 ? (
           <div className="cart-empty full-cart-empty">
             <FiShoppingBag aria-hidden="true" />
@@ -1863,18 +2856,16 @@ function App() {
                   }
                 }
                 if (checkoutDetails.deliveryMethod === 'pickup') {
-                  setCheckoutError(
-                    checkoutDetails.pickupProvider
-                      ? content.checkout.pickupUnavailable
-                      : content.checkout.choosePickupProvider,
-                  )
-                  return
+                  if (!selectedPickup) {
+                    setCheckoutError(content.checkout.choosePickupProvider)
+                    return
+                  }
+                  if (selectedPickup.needsStage && !checkoutDetails.deliveryWindow) {
+                    setCheckoutError(content.checkout.chooseDeliveryTime)
+                    return
+                  }
                 }
-                if (
-                  !kenyaCounties.some(
-                    (county) => county.toLowerCase() === checkoutDetails.county.trim().toLowerCase(),
-                  )
-                ) {
+                if (!selectedCounty) {
                   setCheckoutError(content.checkout.invalidCounty)
                   return
                 }
@@ -1882,145 +2873,50 @@ function App() {
               }}
             >
               <section className="checkout-section">
-                <h2>{content.checkout.information}</h2>
-                <label>
-                  {content.checkout.fullName}
-                  <input
-                    autoComplete="name"
-                    required
-                    value={checkoutDetails.fullName}
-                    onChange={(event) => setCheckoutDetails((details) => ({
-                      ...details,
-                      fullName: event.target.value,
-                    }))}
-                  />
-                </label>
+                <h2><PiUserLight aria-hidden="true" />{content.checkout.information}</h2>
+                {checkoutField('fullName', content.checkout.fullName, PiUserLight, { autoComplete: 'name', required: true })}
                 <div className="checkout-field-row">
-                  <label>
-                    {content.checkout.email}
-                    <input
-                      type="email"
-                      autoComplete="email"
-                      required
-                      value={checkoutDetails.email}
-                      onChange={(event) => setCheckoutDetails((details) => ({
-                        ...details,
-                        email: event.target.value,
-                      }))}
-                    />
-                  </label>
-                  <label>
-                    {content.checkout.phone}
-                    <input
-                      type="tel"
-                      autoComplete="tel"
-                      required
-                      placeholder="+254 7XX XXX XXX"
-                      value={checkoutDetails.phone}
-                      onChange={(event) => {
-                        setCheckoutError('')
-                        setCheckoutDetails((details) => ({
-                          ...details,
-                          phone: event.target.value,
-                        }))
-                      }}
-                    />
-                  </label>
+                  {checkoutField('email', content.checkout.email, PiEnvelopeSimpleLight, {
+                    type: 'email', autoComplete: 'email', required: true,
+                  })}
+                  {checkoutField('phone', content.checkout.phone, PiPhoneLight, {
+                    type: 'tel', autoComplete: 'tel', required: true, placeholder: '0712 345 678',
+                  })}
                 </div>
               </section>
 
               <section className="checkout-section">
-                <h2>{content.checkout.recipientTitle}</h2>
+                <h2><PiGiftLight aria-hidden="true" />{content.checkout.recipientTitle}</h2>
                 <div className="recipient-options" role="group" aria-label={content.checkout.recipientTitle}>
                   {([
-                    ['self', content.checkout.forMe],
-                    ['gift', content.checkout.sendAsGift],
-                  ] as const).map(([recipientType, label]) => (
+                    ['self', content.checkout.forMe, PiFlowerTulipLight],
+                    ['gift', content.checkout.sendAsGift, PiGiftLight],
+                  ] as const).map(([recipientType, label, Icon]) => (
                     <button
                       className={`recipient-option${checkoutDetails.recipientType === recipientType ? ' is-selected' : ''}`}
                       type="button"
                       aria-pressed={checkoutDetails.recipientType === recipientType}
                       key={recipientType}
-                      onClick={() => {
-                        setCheckoutError('')
-                        setCheckoutDetails((details) => ({ ...details, recipientType }))
-                      }}
+                      onClick={() => editCheckout({ recipientType })}
                     >
+                      <Icon className="checkout-option-icon" aria-hidden="true" />
                       {label}
                     </button>
                   ))}
                 </div>
                 {checkoutDetails.recipientType === 'gift' && (
                   <div className="gift-recipient-fields">
-                    <label>
-                      {content.checkout.receiverName}
-                      <input
-                        autoComplete="name"
-                        required
-                        value={checkoutDetails.recipientName}
-                        onChange={(event) => {
-                          setCheckoutError('')
-                          setCheckoutDetails((details) => ({
-                            ...details,
-                            recipientName: event.target.value,
-                          }))
-                        }}
-                      />
-                    </label>
+                    {checkoutField('recipientName', content.checkout.receiverName, PiFlowerTulipLight, { required: true })}
                     <div className="checkout-field-row">
-                      <label>
-                        {content.checkout.receiverEmail}
-                        <input
-                          type="email"
-                          autoComplete="email"
-                          value={checkoutDetails.recipientEmail}
-                          onChange={(event) => {
-                            setCheckoutError('')
-                            setCheckoutDetails((details) => ({
-                              ...details,
-                              recipientEmail: event.target.value,
-                            }))
-                          }}
-                        />
-                      </label>
-                      <label>
-                        {content.checkout.receiverPhone}
-                        <input
-                          type="tel"
-                          autoComplete="tel"
-                          placeholder="+254 7XX XXX XXX"
-                          value={checkoutDetails.recipientPhone}
-                          onChange={(event) => {
-                            setCheckoutError('')
-                            setCheckoutDetails((details) => ({
-                              ...details,
-                              recipientPhone: event.target.value,
-                            }))
-                          }}
-                        />
-                      </label>
+                      {checkoutField('recipientPhone', content.checkout.receiverPhone, PiPhoneLight, {
+                        type: 'tel', placeholder: '0712 345 678',
+                      })}
+                      {checkoutField('recipientEmail', content.checkout.receiverEmail, PiEnvelopeSimpleLight, { type: 'email' })}
                     </div>
-                    <label>
-                      {content.checkout.giftNote}
-                      <textarea
-                        rows={3}
-                        value={checkoutDetails.recipientNote}
-                        onChange={(event) => setCheckoutDetails((details) => ({
-                          ...details,
-                          recipientNote: event.target.value,
-                        }))}
-                      />
-                    </label>
+                    {checkoutField('recipientNote', content.checkout.giftNote, PiNotePencilLight, { multiline: true })}
                     <div className="gift-note-presets" aria-label={content.checkout.giftNote}>
                       {content.checkout.giftNotes.map((note) => (
-                        <button
-                          type="button"
-                          key={note}
-                          onClick={() => setCheckoutDetails((details) => ({
-                            ...details,
-                            recipientNote: note,
-                          }))}
-                        >
+                        <button type="button" key={note} onClick={() => editCheckout({ recipientNote: note })}>
                           {note}
                         </button>
                       ))}
@@ -2029,14 +2925,32 @@ function App() {
                 )}
               </section>
 
-              <section className="checkout-section">
+              <section className="checkout-section checkout-delivery">
                 <h2>
+                  <PiTruckLight aria-hidden="true" />
                   {checkoutDetails.recipientType === 'gift'
                     ? content.checkout.deliveryForRecipient
                     : content.checkout.delivery}
                 </h2>
+                <label className="country-field">
+                  {content.checkout.country}
+                  <span className="checkout-input">
+                    <PiGlobeHemisphereEastLight aria-hidden="true" />
+                    <select
+                      value={checkoutDetails.country}
+                      autoComplete="country-name"
+                      onChange={(event) => editCheckout({ country: event.target.value })}
+                    >
+                      {deliveryCountries.map((country) => (
+                        <option value={country} key={country} disabled={country !== 'Kenya'}>
+                          {country === 'Kenya' ? country : `${country} · ${content.checkout.comingSoon}`}
+                        </option>
+                      ))}
+                    </select>
+                  </span>
+                </label>
                 <div className="delivery-methods">
-                  {(['delivery', 'pickup'] as const).map((method) => (
+                  {(pickupServices.length > 0 ? ['delivery', 'pickup'] as const : ['delivery'] as const).map((method) => (
                     <label
                       className={`delivery-method${checkoutDetails.deliveryMethod === method ? ' is-selected' : ''}`}
                       key={method}
@@ -2046,126 +2960,104 @@ function App() {
                         name="delivery-method"
                         value={method}
                         checked={checkoutDetails.deliveryMethod === method}
-                        onChange={() => {
-                          setCheckoutError('')
-                          setCheckoutDetails((details) => ({
-                            ...details,
-                            deliveryMethod: method,
-                          }))
-                        }}
+                        onChange={() => editCheckout({ deliveryMethod: method })}
                       />
+                      {method === 'delivery'
+                        ? <PiHouseLineLight className="checkout-option-icon" aria-hidden="true" />
+                        : <PiStorefrontLight className="checkout-option-icon" aria-hidden="true" />}
                       <span>
                         <strong>
-                          {method === 'delivery'
-                            ? content.checkout.homeDelivery
-                            : content.checkout.pickup}
+                          {method === 'delivery' ? content.checkout.homeDelivery : content.checkout.pickup}
                         </strong>
-                        {method === 'delivery' && <small>{content.checkout.deliveryAcrossKenya}</small>}
+                        <small>
+                          {method === 'delivery'
+                            ? content.checkout.homeDeliveryDescription
+                            : content.checkout.pickupDescription}
+                        </small>
                       </span>
                     </label>
                   ))}
                 </div>
-                {checkoutDetails.deliveryMethod === 'delivery' ? (
+                {checkoutDetails.deliveryMethod === 'pickup' && (
+                  <div className="pickup-provider-list">
+                    {pickupServices.map((provider) => (
+                      <button
+                        className={`pickup-provider${checkoutDetails.pickupProvider === provider.name ? ' is-selected' : ''}`}
+                        type="button"
+                        aria-pressed={checkoutDetails.pickupProvider === provider.name}
+                        key={provider.name}
+                        onClick={() => editCheckout({ pickupProvider: provider.name })}
+                      >
+                        {provider.name}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <div className="checkout-field-row">
+                  <SearchSelect
+                    label={content.checkout.county}
+                    value={checkoutDetails.county}
+                    options={kenyaCounties}
+                    icon={PiMapTrifoldLight}
+                    placeholder={content.checkout.countyPlaceholder}
+                    noMatch={content.checkout.noMatch}
+                    autoComplete="address-level1"
+                    required
+                    onChange={(county) => editCheckout(
+                      // A town typed first stays if it is in the county just chosen.
+                      !checkoutDetails.town || !kenyaCounties.includes(county) || isTownIn(county, checkoutDetails.town)
+                        ? { county }
+                        : { county, town: '' },
+                    )}
+                  />
+                  <SearchSelect
+                    label={content.checkout.town}
+                    value={checkoutDetails.town}
+                    options={countyTowns}
+                    icon={PiMapPinLight}
+                    placeholder={selectedCounty ? content.checkout.townPlaceholder : content.checkout.chooseCountyFirst}
+                    disabled={!selectedCounty}
+                    allowAny
+                    autoComplete="address-level2"
+                    required
+                    onChange={(town) => editCheckout({ town })}
+                  />
+                </div>
+                {selectedPickup?.needsStage ? (
                   <>
-                    <label>
-                      {content.checkout.county}
-                      <input
-                        list="kenya-counties"
-                        required
-                        autoComplete="address-level1"
-                        aria-describedby="county-help"
-                        placeholder={content.checkout.countyPlaceholder}
-                        value={checkoutDetails.county}
-                        onChange={(event) => {
-                          setCheckoutError('')
-                          setCheckoutDetails((details) => ({
-                            ...details,
-                            county: event.target.value,
-                          }))
-                        }}
-                      />
-                      <datalist id="kenya-counties">
-                        {kenyaCounties.map((county) => <option value={county} key={county} />)}
-                      </datalist>
-                      <small className="checkout-field-hint" id="county-help">
-                        {content.checkout.countySearchHint}
-                      </small>
-                    </label>
-                    <label>
-                      {content.checkout.town}
-                      <input
-                        required
-                        autoComplete="address-level2"
-                        value={checkoutDetails.town}
-                        onChange={(event) => {
-                          setCheckoutError('')
-                          setCheckoutDetails((details) => ({
-                            ...details,
-                            town: event.target.value,
-                          }))
-                        }}
-                      />
-                    </label>
-                    <a className="checkout-map-link" href={mapSearchUrl} target="_blank" rel="noreferrer">
-                      <FiMapPin aria-hidden="true" />
-                      {content.checkout.chooseOnMap}
-                    </a>
-                    <label>
-                      {content.checkout.address}
-                      <input
-                        required
-                        autoComplete="street-address"
-                        value={checkoutDetails.address}
-                        onChange={(event) => {
-                          setCheckoutError('')
-                          setCheckoutDetails((details) => ({
-                            ...details,
-                            address: event.target.value,
-                          }))
-                        }}
-                      />
-                    </label>
-                    <label>
-                      {content.checkout.instructions}
-                      <textarea
-                        rows={2}
-                        value={checkoutDetails.instructions}
-                        onChange={(event) => setCheckoutDetails((details) => ({
-                          ...details,
-                          instructions: event.target.value,
-                        }))}
-                      />
-                    </label>
+                    {checkoutField('address', content.checkout.stageName, PiStorefrontLight, {
+                      required: true, placeholder: content.checkout.stagePlaceholder,
+                    })}
+                    <fieldset className="delivery-windows">
+                      <legend><PiClockLight aria-hidden="true" />{content.checkout.deliveryTime}</legend>
+                      <div>
+                        {content.checkout.deliveryWindows.map((window) => (
+                          <button
+                            type="button"
+                            key={window}
+                            className={checkoutDetails.deliveryWindow === window ? 'is-selected' : undefined}
+                            aria-pressed={checkoutDetails.deliveryWindow === window}
+                            onClick={() => editCheckout({ deliveryWindow: window })}
+                          >
+                            {window}
+                          </button>
+                        ))}
+                      </div>
+                    </fieldset>
                   </>
                 ) : (
-                  <>
-                    <div className="pickup-provider-list">
-                      {pickupProviderOptions.map(([provider, label]) => (
-                        <button
-                          className={`pickup-provider${checkoutDetails.pickupProvider === provider ? ' is-selected' : ''}`}
-                          type="button"
-                          aria-pressed={checkoutDetails.pickupProvider === provider}
-                          key={provider}
-                          onClick={() => {
-                            setCheckoutError('')
-                            setCheckoutDetails((details) => ({
-                              ...details,
-                              pickupProvider: provider,
-                            }))
-                          }}
-                        >
-                          <span>{label}</span>
-                          <small>{content.checkout.unavailableNow}</small>
-                        </button>
-                      ))}
-                    </div>
-                    {checkoutDetails.pickupProvider && (
-                      <p className="checkout-inline-error" role="status">
-                        {content.checkout.pickupUnavailable}
-                      </p>
-                    )}
-                  </>
+                  checkoutField('address', content.checkout.address, PiBuildingsLight, {
+                    required: true, autoComplete: 'street-address',
+                  })
                 )}
+                {riderDelivery && checkoutField('deliveryContact', content.checkout.riderContact, PiPhoneLight, {
+                  placeholder: `${checkoutDetails.phone} · ${checkoutDetails.email}`,
+                })}
+                <a className="checkout-map-link" href={mapSearchUrl} target="_blank" rel="noreferrer">
+                  <FiMapPin aria-hidden="true" />
+                  {content.checkout.chooseOnMap}
+                </a>
+                {checkoutField('instructions', content.checkout.instructions, PiNotePencilLight, { multiline: true })}
               </section>
               {checkoutError && <p className="checkout-inline-error" role="alert">{checkoutError}</p>}
               <button className="btn btn-primary checkout-submit" type="submit">
@@ -2176,12 +3068,7 @@ function App() {
 
             <aside className="checkout-summary">
               <p className="section-kicker">{content.checkout.orderSummary}</p>
-              {cartItems.map((product) => (
-                <div className="checkout-summary-line" key={product.id}>
-                  <span>{product.name} × {cart[product.id]}</span>
-                  <strong>{formatPrice.format(product.final_price * cart[product.id])}</strong>
-                </div>
-              ))}
+              {checkoutSummaryItems}
               {checkoutDetails.recipientType === 'gift' && (
                 <div className="checkout-summary-line">
                   <span>{content.checkout.receiverName}</span>
@@ -2194,11 +3081,11 @@ function App() {
               </div>
               <div className="checkout-summary-line">
                 <span>{content.checkout.deliveryFee}</span>
-                <span>{content.checkout.deliveryToConfirm}</span>
+                <span>{deliveryFeeLabel}</span>
               </div>
               <div className="checkout-summary-total">
                 <span>{content.checkout.total}</span>
-                <strong>{formatPrice.format(subtotal)}</strong>
+                <strong>{formatPrice.format(orderTotal)}</strong>
               </div>
             </aside>
           </div>
@@ -2215,15 +3102,10 @@ function App() {
           {content.checkout.backToDetails}
         </a>
         <div className="checkout-heading">
-          <p className="section-kicker">02 · {content.checkout.paymentTitle}</p>
           <h1 className="h1">{content.checkout.paymentTitle}</h1>
           <p>{content.checkout.paymentSubtitle}</p>
         </div>
-        <div className="checkout-progress" aria-label={content.checkout.paymentTitle}>
-          <span className="is-complete">01 · {content.checkout.information}</span>
-          <span className="is-complete">02 · {content.checkout.delivery}</span>
-          <span className="is-current">03 · {content.checkout.paymentTitle}</span>
-        </div>
+        {cartItems.length > 0 && checkoutSteps}
         {cartItems.length === 0 ? (
           <div className="cart-empty full-cart-empty">
             <FiShoppingBag aria-hidden="true" />
@@ -2241,90 +3123,88 @@ function App() {
           </div>
         ) : (
           <div className="checkout-layout">
-            <div className="payment-method-list" role="radiogroup" aria-label={content.checkout.paymentTitle}>
-              {([
-                ['mpesa', content.checkout.mpesa, content.checkout.mpesaDescription],
-                ['card', content.checkout.card, content.checkout.cardDescription],
-                ['cash_on_delivery', content.checkout.cashOnDelivery, content.checkout.cashOnDeliveryDescription],
-              ] as const).map(([method, label, description]) => (
-                <label
-                  className={`payment-method${paymentMethod === method ? ' is-selected' : ''}`}
-                  key={method}
-                >
-                  <input
-                    type="radio"
-                    name="payment-method"
-                    value={method}
-                    checked={paymentMethod === method}
-                    onChange={() => setPaymentMethod(method)}
-                  />
-                  <span>
-                    <span className="payment-method-icon" aria-hidden="true">
-                      {method === 'mpesa'
-                        ? <FiPhone />
-                        : method === 'card'
-                          ? <FiCreditCard />
-                          : <FiPackage />}
-                    </span>
-                  </span>
-                  <span className="payment-method-copy">
+            <div className="payment-method-list">
+              <div className="payment-choices" role="radiogroup" aria-label={content.checkout.paymentTitle}>
+                {([
+                  ['mpesa', content.checkout.mpesa, PiDeviceMobileLight],
+                  ['card', content.checkout.card, PiCreditCardLight],
+                  ['cash_on_delivery', content.checkout.cashOnDelivery, PiHandCoinsLight],
+                ] as const).map(([method, label, Icon]) => (
+                  <label
+                    className={`payment-method${paymentMethod === method ? ' is-selected' : ''}`}
+                    key={method}
+                  >
+                    <input
+                      type="radio"
+                      name="payment-method"
+                      value={method}
+                      checked={paymentMethod === method}
+                      onChange={() => {
+                        setCheckoutError('')
+                        setPaymentMethod(method)
+                      }}
+                    />
+                    <Icon className="payment-method-icon" aria-hidden="true" />
                     <strong>{label}</strong>
-                    <small>{description}</small>
-                  </span>
-                </label>
-              ))}
-              {paymentMethod === 'mpesa' && (
-                <label className="payment-phone-field">
-                  {content.checkout.mpesaPhone}
-                  <input
-                    type="tel"
-                    autoComplete="tel"
-                    value={checkoutDetails.phone}
-                    onChange={(event) => setCheckoutDetails((details) => ({
-                      ...details,
-                      phone: event.target.value,
-                    }))}
-                  />
-                </label>
-              )}
-              <p className="payment-provider-note" id="payment-status" role="status">
-                {content.checkout.paymentNotConfigured}
-              </p>
+                  </label>
+                ))}
+              </div>
+              <section className="checkout-section payment-detail" key={paymentMethod}>
+                {paymentMethod === 'mpesa' ? (
+                  <>
+                    <p>{content.checkout.mpesaDescription}</p>
+                    <label>
+                      {content.checkout.mpesaPhone}
+                      <span className="checkout-input">
+                        <PiPhoneLight aria-hidden="true" />
+                        <input
+                          type="tel"
+                          autoComplete="tel"
+                          inputMode="tel"
+                          value={payPhone}
+                          placeholder="0712 345 678"
+                          onChange={(event) => {
+                            setCheckoutError('')
+                            setMpesaPhone(event.target.value)
+                          }}
+                        />
+                      </span>
+                    </label>
+                    <small>{content.checkout.mpesaPhoneCheck}</small>
+                  </>
+                ) : paymentMethod === 'card' ? (
+                  <p>{content.checkout.cardDescription}</p>
+                ) : (
+                  <p>{content.checkout.cashOnDeliveryNote.replace('{total}', formatPrice.format(orderTotal))}</p>
+                )}
+              </section>
               {whatsappPhone && cartItems.length > 0 && (
                 <a
-                  className="btn btn-secondary"
+                  className="payment-whatsapp"
                   href={`${shop.integrations.whatsappBaseUrl}${whatsappPhone.replace(/\D/g, '')}?text=${encodeURIComponent(
                     [
                       `Hello ${brandName}, I'd like to confirm my order:`,
                       ...cartItems.map(
-                        (item) => `- ${item.name} × ${cart[item.id]} (${formatPrice.format(item.final_price * cart[item.id])})`,
+                        (item) => `- ${item.name}${getVariantLabel(item)} × ${cart[item.id]} (${formatPrice.format(item.final_price * cart[item.id])})`,
                       ),
-                      `Subtotal: ${formatPrice.format(subtotal)}`,
+                      `Total: ${formatPrice.format(orderTotal)}`,
                       `Name: ${checkoutDetails.fullName}`,
                       `Phone: ${checkoutDetails.phone}`,
-                      `Delivery: ${checkoutDetails.deliveryMethod === 'delivery' ? `${checkoutDetails.address}, ${checkoutDetails.town}, ${checkoutDetails.county}` : content.checkout.pickup}`,
+                      `Delivery: ${deliverySummary}`,
                       `Preferred payment: ${paymentMethod}`,
                     ].join('\n'),
                   )}`}
                   target="_blank"
                   rel="noreferrer"
                 >
+                  <FaWhatsapp aria-hidden="true" />
                   {content.cart.checkoutOnWhatsApp}
                 </a>
               )}
             </div>
             <aside className="checkout-summary">
               <p className="section-kicker">{content.checkout.receiptPreview}</p>
-              <div className="checkout-order-number">
-                <span>{content.checkout.orderNumber}</span>
-                <strong>{content.checkout.orderNumberPending.replace('{format}', orderNumberPattern)}</strong>
-              </div>
-              {cartItems.map((product) => (
-                <div className="checkout-summary-line" key={product.id}>
-                  <span>{product.name} × {cart[product.id]}</span>
-                  <strong>{formatPrice.format(product.final_price * cart[product.id])}</strong>
-                </div>
-              ))}
+              {checkoutSummaryItems}
               <p className="section-kicker checkout-receipt-details">{content.checkout.information}</p>
               <p className="checkout-customer-name">{checkoutDetails.fullName}</p>
               <p>{checkoutDetails.email} · {checkoutDetails.phone}</p>
@@ -2349,22 +3229,31 @@ function App() {
                   : content.checkout.pickup}
               </p>
               <p>
-                {checkoutDetails.deliveryMethod === 'delivery'
-                  ? `${checkoutDetails.address}, ${checkoutDetails.town}, ${checkoutDetails.county}`
-                  : content.checkout.pickupUnavailable}
+                {deliverySummary}
               </p>
               {checkoutDetails.instructions && <p>{checkoutDetails.instructions}</p>}
+              <div className="checkout-summary-line">
+                <span>{content.checkout.deliveryFee}</span>
+                <span>{deliveryFeeLabel}</span>
+              </div>
               <div className="checkout-summary-total">
                 <span>{content.checkout.total}</span>
-                <strong>{formatPrice.format(subtotal)}</strong>
+                <strong>{formatPrice.format(orderTotal)}</strong>
               </div>
+              {checkoutError && <p className="checkout-inline-error" role="alert">{checkoutError}</p>}
               <button
                 className="btn btn-primary checkout-submit"
                 type="button"
-                disabled
-                aria-describedby="payment-status"
+                disabled={placingOrder || productsLoading || catalogLoadedTick !== catalogReloadTick || !quoteReady}
+                onClick={() => void handlePlaceOrder()}
               >
-                {paymentMethod === 'mpesa' ? content.checkout.sendStk : content.checkout.payNow}
+                {placingOrder
+                  ? content.checkout.placingOrder
+                  : paymentMethod === 'mpesa'
+                    ? content.checkout.placeAndPrompt
+                    : paymentMethod === 'card'
+                      ? content.checkout.placeAndCard
+                      : content.checkout.placeOrder}
               </button>
             </aside>
           </div>
@@ -2373,8 +3262,73 @@ function App() {
     </section>
   )
 
+  const chicStorefrontActive = sayaraOriginalActive && route.page !== 'admin'
+  const isStaff = account.data?.role === 'admin'
+  const accountHref = isStaff ? '/admin' : account.signedIn ? '/profile' : '/login'
+  const accountLabel = isStaff ? accountCopy.staffArea : account.signedIn ? accountCopy.myProfile : accountCopy.login
+  const chicSettings = (
+    <div className="chic-settings">
+      <div role="group" aria-label={content.settings.language}>
+        {shop.settings.languages.map((language) => (
+          <button
+            type="button"
+            key={language.code}
+            aria-pressed={locale === language.code}
+            onClick={() => setLocale(parseLocale(language.code))}
+          >
+            {language.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+
   return (
-    <div id="top" className={route.page === 'admin' ? 'admin-app-root' : undefined}>
+    <div
+      id="top"
+      className={route.page === 'admin' ? 'admin-app-root' : 'storefront-app-root'}
+      data-theme={route.page === 'admin' ? undefined : paletteName}
+    >
+      {chicStorefrontActive && (
+        <div className="original-announcement" role="status">
+          {store?.announcement_text || content.announcement}
+        </div>
+      )}
+      {route.page === 'home' && themeOneActive && (
+        <div className="theme1-announcement" role="status">{content.theme1.announcement}</div>
+      )}
+      {chicStorefrontActive ? (
+        <ChicHeader
+          brandName={brandName}
+          copy={chicCopy}
+          labels={{
+            openMenu: content.accessibility.openMenu,
+            closeMenu: content.accessibility.closeMenu,
+            search: content.accessibility.search,
+            searchPlaceholder: content.header.searchPlaceholder,
+            openCart: content.accessibility.openCart,
+          }}
+          itemCount={itemCount}
+          favoriteCount={favorites.length}
+          bagBounces={cartFlight !== null}
+          activeCategory={route.page === 'catalog' ? selectedCategory : ''}
+          search={search}
+          onSearch={setSearch}
+          onSubmitSearch={() => navigate('/products')}
+          searchResults={normalizedSearch ? products.filter(matchesSearch) : []}
+          format={formatPrice}
+          onNavigate={handleNavigation}
+          onOpenBag={() => setCartOpen(true)}
+          account={{
+            href: accountHref,
+            label: accountLabel,
+            menuLabel: account.signedIn ? accountLabel : accountCopy.menuLogin,
+            initial: profile?.full_name.slice(0, 1).toUpperCase() ?? '',
+          }}
+          settings={chicSettings}
+        />
+      ) : (
+      <>
       <header className="header">
         <div className="header-top" data-header>
           <div className="container">
@@ -2392,11 +3346,12 @@ function App() {
             </button>
             <a href="/" onClick={handleNavigation} className="logo header-logo" aria-label={brandName}>
               <span className="header-brand-lockup">
-                <span className="header-wordmark">{logoText}</span>
-                <span className="header-subword">{logoSubtext}</span>
+                <span className="header-wordmark" style={{ fontFamily: logoMainFont }}>{logoText}</span>
+                <span className="header-subword" style={{ fontFamily: logoSubtextFont }}>{logoSubtext}</span>
               </span>
             </a>
             <div className="header-actions">
+              {route.page !== 'admin' && renderThemeSwitcher('header-theme-switcher')}
               <button
                 className="header-action-btn search-toggle"
                 type="button"
@@ -2418,8 +3373,8 @@ function App() {
               <button
                 className="header-action-btn"
                 type="button"
-                aria-label={content.accessibility.account}
-                onClick={() => navigate('/admin')}
+                aria-label={account.signedIn ? accountLabel : accountCopy.menuLogin}
+                onClick={() => navigate(accountHref)}
               >
                 <FiUser aria-hidden="true" />
               </button>
@@ -2459,7 +3414,7 @@ function App() {
             )}
             <nav className="navbar">
               <ul className="navbar-list">
-                {content.navigation.map((item) => (
+                {navigationItems.map((item) => (
                   <li key={item.label}>
                     <a href={item.href} onClick={handleNavigation} className="navbar-link has-after">{item.label}</a>
                   </li>
@@ -2479,6 +3434,8 @@ function App() {
                 logoImage={logoImage}
                 logoText={logoText}
                 logoSubtext={logoSubtext}
+                logoMainFont={logoMainFont}
+                logoSubtextFont={logoSubtextFont}
               />
             </a>
             <button
@@ -2491,7 +3448,7 @@ function App() {
             </button>
           </div>
           <ul className="navbar-list">
-            {content.navigation.map((item) => (
+            {navigationItems.map((item) => (
               <li key={item.label}>
                 <a
                   href={item.href}
@@ -2506,6 +3463,7 @@ function App() {
               </li>
             ))}
           </ul>
+          {route.page !== 'admin' && renderThemeSwitcher('mobile-theme-switcher')}
           {!sidebarSetting ? (
             <>
               <div className="mobile-language-picker">
@@ -2525,10 +3483,6 @@ function App() {
                   <span>{content.settings.currencyTitle}</span>
                   <span className="mobile-settings-value">{store?.currency_code || shop.currency.code}</span>
                 </button>
-                <button type="button" onClick={() => setSidebarSetting('theme')}>
-                  <span>{content.settings.themeTitle}</span>
-                  <span className="mobile-settings-value">{activePaletteLabel}</span>
-                </button>
               </div>
             </>
           ) : (
@@ -2541,61 +3495,12 @@ function App() {
                 <FiArrowLeft aria-hidden="true" />
                 {content.settings.back}
               </button>
-              <h2 id="mobile-setting-title">
-                {sidebarSetting === 'theme' ? content.settings.themeTitle : content.settings.currencyTitle}
-              </h2>
-              {sidebarSetting === 'currency' ? (
-                <div className="mobile-currency-setting">
-                  <p>{content.settings.currencyDescription}</p>
-                  <strong>{store?.currency_code || shop.currency.code}</strong>
-                  <span>{formatPrice.format(0)}</span>
-                </div>
-              ) : (
-                <div className="mobile-theme-setting">
-                  <p>{content.settings.themeDescription}</p>
-                  <div className="theme-palette-list" role="radiogroup" aria-label={content.settings.themeTitle}>
-                    {paletteNames.map((name) => {
-                      const colors = shop.theme.palettes[name]
-                      const label =
-                        name === 'pink' ? content.settings.pinkPalette : content.settings.beigePalette
-                      const description =
-                        name === 'pink'
-                          ? content.settings.pinkPaletteDescription
-                          : content.settings.beigePaletteDescription
-                      const swatches = [
-                        '--pale-spring-bud',
-                        '--sayara-powder',
-                        '--sayara-petal',
-                        '--sayara-blush',
-                        '--hoockers-green',
-                        '--black',
-                      ] as const
-
-                      return (
-                        <button
-                          className={`theme-palette-option${paletteName === name ? ' is-selected' : ''}`}
-                          type="button"
-                          aria-pressed={paletteName === name}
-                          key={name}
-                          onClick={() => setPaletteName(name)}
-                        >
-                          <span className="theme-palette-swatches" aria-hidden="true">
-                            {swatches.map((token) => (
-                              <span key={token} style={{ backgroundColor: colors[token] }} />
-                            ))}
-                          </span>
-                          <span className="theme-palette-copy">
-                            <strong>{label}</strong>
-                            <small>{description}</small>
-                          </span>
-                          {paletteName === name && <FiCheck aria-hidden="true" />}
-                        </button>
-                      )
-                    })}
-                  </div>
-                  <p className="theme-settings-note">{content.settings.themeNote}</p>
-                </div>
-              )}
+              <h2 id="mobile-setting-title">{content.settings.currencyTitle}</h2>
+              <div className="mobile-currency-setting">
+                <p>{content.settings.currencyDescription}</p>
+                <strong>{store?.currency_code || shop.currency.code}</strong>
+                <span>{formatPrice.format(0)}</span>
+              </div>
             </section>
           )}
         </div>
@@ -2609,58 +3514,128 @@ function App() {
           }}
         />
       </div>
+      </>
+      )}
 
       <main>
-        {route.page === 'home' ? <article>
-            {store?.announcement_text && (
+        {route.page === 'home' && sayaraOriginalActive ? (
+          <ChicHome
+            copy={chicCopy}
+            labels={{
+              home: content.sections.home,
+              collections: content.sections.collections,
+              shop: content.sections.shop,
+              loading: content.shop.loadingProducts,
+            }}
+            products={featuredProducts.map((product) => productCard(product))}
+            loading={productsLoading}
+            error={productError && `${content.shop.productLoadError}: ${productError}`}
+            emptyLabel={content.shop.noFeaturedProducts}
+            onNavigate={handleNavigation}
+          />
+        ) : route.page === 'home' ? <article>
+            {!themeOneActive && store?.announcement_text && (
               <div className="store-announcement" role="status">
                 {store.announcement_text}
               </div>
             )}
           <section className="section hero" id="home" aria-label={content.sections.home} data-section>
             <div className="container">
-              <ul className="has-scrollbar">
-                {content.hero.slides.map((slide, slideIndex) => (
-                  <li className="scrollbar-item" key={slide.title}>
-                    <div
-                      className="hero-card has-bg-image"
-                      style={{ backgroundImage: `url("${slide.image}")` } as CSSProperties}
-                    >
-                      <div className="card-content">
-                        <p className="hero-subtitle">
-                          {slideIndex === 0 && <FiHeart aria-hidden="true" />}
-                          {slide.subtitle}
-                        </p>
-                        <h1 className="h1 hero-title">
-                          {slide.title}<br />{slide.highlight}
-                        </h1>
-                        <p className="hero-text">{slide.description}</p>
-                        <a href="#shop" className="btn btn-primary">{content.hero.buttonLabel}</a>
-                      </div>
+              {themeOneActive ? (
+                <article className="theme1-hero">
+                    <div className="theme1-hero-copy">
+                      <p className="hero-subtitle">{content.theme1.eyebrow}</p>
+                      <h1 className="hero-title">{content.theme1.headline}</h1>
+                      <p className="hero-text">{content.theme1.description}</p>
+                      <a href="#shop" className="theme1-pill-link">
+                        {content.theme1.buttonLabel}<FiArrowRight aria-hidden="true" />
+                      </a>
                     </div>
-                  </li>
-                ))}
-              </ul>
+                    <img
+                      className="theme1-hero-image"
+                      src={content.theme1.heroImage}
+                      alt=""
+                      loading="eager"
+                      fetchPriority="high"
+                      decoding="async"
+                    />
+                    <a
+                      className="theme1-hero-spotlight"
+                      href={content.theme1.spotlight.href}
+                      onClick={handleNavigation}
+                    >
+                      <img src={content.theme1.spotlight.image} alt="" loading="lazy" />
+                      <span className="theme1-spotlight-info">
+                        <strong>{content.theme1.spotlight.title}</strong>
+                        <span>{content.theme1.spotlight.description}</span>
+                      </span>
+                      <span className="theme1-circle-arrow" aria-hidden="true"><FiArrowRight /></span>
+                    </a>
+                </article>
+              ) : (
+                <ul className="has-scrollbar">
+                  {content.hero.slides.map((slide, slideIndex) => (
+                    <li className="scrollbar-item" key={slide.title}>
+                      <div
+                        className="hero-card has-bg-image"
+                        style={{
+                          backgroundImage: `url("${slide.image}")`,
+                        } as CSSProperties}
+                      >
+                        <div className="card-content">
+                          <p className="hero-subtitle">
+                            {slideIndex === 0 && <FiHeart aria-hidden="true" />}
+                            {slide.subtitle}
+                          </p>
+                          <h1 className="h1 hero-title">
+                            {slide.title}<br />{slide.highlight}
+                          </h1>
+                          <p className="hero-text">{slide.description}</p>
+                          <a href="#shop" className="btn btn-primary">{content.hero.buttonLabel}</a>
+                        </div>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           </section>
 
           <section className="section collection" id="collection" aria-label={content.sections.collections} data-section>
             <div className="container">
               <ul className="collection-list">
-                {content.collections.map((collection) => (
+                {(themeOneActive ? content.theme1.collections : content.collections).map((collection) => (
                   <li key={collection.title}>
-                    <article className="collection-card has-before hover:shine">
-                      <p className="card-text">{collection.eyebrow}</p>
-                      <h2 className="h2 card-title">{collection.title}</h2>
-                      <a href={collection.href} className="btn-link">
-                        <span className="span">{collection.linkLabel}</span>
-                        <FiArrowRight aria-hidden="true" />
+                    {themeOneActive ? (
+                      <a
+                        href={collection.href}
+                        onClick={handleNavigation}
+                        className="theme1-category-card"
+                      >
+                        <img src={collection.image} alt="" loading="lazy" />
+                        <span className="theme1-category-overlay" aria-hidden="true" />
+                        <span className="theme1-category-copy">
+                          <span>{collection.eyebrow}</span>
+                          <strong>{collection.title}</strong>
+                          <span className="theme1-category-cta">
+                            {collection.linkLabel}<FiArrowRight aria-hidden="true" />
+                          </span>
+                        </span>
                       </a>
-                      <div
-                        className="has-bg-image"
-                        style={{ backgroundImage: `url("${collection.image}")` } as CSSProperties}
-                      />
-                    </article>
+                    ) : (
+                      <article className="collection-card has-before hover:shine">
+                        <p className="card-text">{collection.eyebrow}</p>
+                        <h2 className="h2 card-title">{collection.title}</h2>
+                        <a href={collection.href} className="btn-link">
+                          <span className="span">{collection.linkLabel}</span>
+                          <FiArrowRight aria-hidden="true" />
+                        </a>
+                        <div
+                          className="has-bg-image"
+                          style={{ backgroundImage: `url("${collection.image}")` } as CSSProperties}
+                        />
+                      </article>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -2674,10 +3649,32 @@ function App() {
                   <p className="section-kicker">{content.shop.bestSellersKicker}</p>
                   <h2 className="h2 section-title">{content.shop.bestSellersTitle}</h2>
                 </div>
-                <a href="/products" onClick={handleNavigation} className="btn-link">
-                  <span className="span">{content.labels.shopAll}</span>
-                  <FiArrowRight aria-hidden="true" />
-                </a>
+                <div className="theme1-shop-tools">
+                  {featuredCarouselActive && featuredPageCount > 1 && (
+                    <div className="theme1-carousel-arrows">
+                      <button
+                        type="button"
+                        aria-label={content.theme1.previousProducts}
+                        disabled={activeFeaturedIndex === 0}
+                        onClick={() => scrollFeaturedProducts(-1)}
+                      >
+                        <FiArrowLeft aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={content.theme1.nextProducts}
+                        disabled={activeFeaturedIndex >= featuredPageCount - 1}
+                        onClick={() => scrollFeaturedProducts(1)}
+                      >
+                        <FiArrowRight aria-hidden="true" />
+                      </button>
+                    </div>
+                  )}
+                  <a href="/products" onClick={handleNavigation} className="btn-link">
+                    <span className="span">{content.labels.shopAll}</span>
+                    <FiArrowRight aria-hidden="true" />
+                  </a>
+                </div>
               </div>
               {productsLoading ? (
                 <p className="empty-results" role="status">{content.shop.loadingProducts}</p>
@@ -2686,7 +3683,12 @@ function App() {
                   {content.shop.productLoadError}: {productError}
                 </p>
               ) : featuredProducts.length > 0 ? (
-                <ul className="has-scrollbar featured-products-grid">
+                <ul
+                  key={featuredCarouselActive ? featuredProductIdsKey : 'default-featured-products'}
+                  className={`${themeOneActive ? 'has-scrollbar theme1-featured-track ' : ''}featured-products-grid`}
+                  ref={featuredCarouselActive ? theme1FeaturedTrackRef : undefined}
+                  onScroll={featuredCarouselActive ? updateFeaturedIndex : undefined}
+                >
                   {featuredProducts.map((product) => productCard(product))}
                 </ul>
               ) : (
@@ -2695,6 +3697,22 @@ function App() {
                     ? content.shop.noFeaturedProducts
                     : content.labels.noResults}
                 </p>
+              )}
+              {featuredCarouselActive && featuredPageCount > 1 && (
+                <div className="theme1-carousel-pagination" role="group" aria-label={content.shop.bestSellersTitle}>
+                  {Array.from({ length: featuredPageCount }, (_, index) => (
+                    <button
+                      className={index === activeFeaturedIndex ? 'is-active' : ''}
+                      type="button"
+                      key={`featured-indicator-${index}`}
+                      aria-label={content.theme1.pageNumberLabel
+                        .replace('{current}', String(index + 1))
+                        .replace('{total}', String(featuredPageCount))}
+                      aria-pressed={index === activeFeaturedIndex}
+                      onClick={() => showFeaturedProduct(index)}
+                    />
+                  ))}
+                </div>
               )}
             </div>
           </section>
@@ -2801,7 +3819,56 @@ function App() {
         </article> : route.page === 'catalog' ? catalogPage : route.page === 'favorites'
           ? favoritesPage : route.page === 'product' ? productDetailPage : route.page === 'cart' ? cartPage
             : route.page === 'checkout' ? checkoutPage : route.page === 'payment' ? paymentPage
+              : ['login', 'profile', 'reset-password'].includes(route.page) ? (
+              <Suspense fallback={<section className="section account-page" aria-busy="true" />}>
+                {route.page === 'login' ? (
+                  <LoginPage account={account} storeId={store?.id ?? null} storeSlug={storeSlug} brandName={brandName} locale={locale} navigate={navigate} />
+                ) : route.page === 'reset-password' ? (
+                  <ResetPasswordPage account={account} brandName={brandName} locale={locale} navigate={navigate} />
+                ) : (
+                  <ProfilePage
+                    account={account}
+                    storeId={store?.id ?? null}
+                    brandName={brandName}
+                    locale={locale}
+                    products={products}
+                    favorites={favorites}
+                    onToggleFavorite={toggleFavorite}
+                    onAddToBag={(product) => buyAgain([{ productId: product.id, quantity: (cart[product.id] ?? 0) + 1, variant: '' }])}
+                    onBuyAgain={buyAgain}
+                    onSignOut={() => void signOutCustomer()}
+                    navigate={navigate}
+                    onNavigate={handleNavigation}
+                  />
+                )}
+              </Suspense>
+              ) : route.page === 'order' ? (
+              <Suspense fallback={<section className="section" aria-busy="true"><div className="container"><p className="empty-results" role="status">{content.shop.loadingProducts}</p></div></section>}>
+                <OrderPage
+                  key={String(route.justPlaced)}
+                  storeId={store?.id ?? null}
+                  storeSlug={storeSlug}
+                  storeName={brandName}
+                  locale={locale}
+                  justPlaced={route.justPlaced}
+                  whatsappPhone={whatsappPhone}
+                  phone={phone}
+                  email={contactEmail}
+                  shopCity={store?.city ?? 'Nairobi'}
+                  signedIn={account.signedIn && !isStaff}
+                  onNavigate={handleNavigation}
+                  mpesa={typeof storeSettings.mpesa_number === 'string' && storeSettings.mpesa_number
+                    ? {
+                      type: storeSettings.mpesa_type === 'paybill' ? 'paybill' : 'till',
+                      number: storeSettings.mpesa_number,
+                      name: typeof storeSettings.mpesa_name === 'string' ? storeSettings.mpesa_name : '',
+                    }
+                    : null}
+                />
+              </Suspense>
+              )
               : route.page === 'policy' ? (
+              <Suspense fallback={<section className="section" aria-busy="true"><div className="container"><p className="empty-results" role="status">{content.shop.loadingProducts}</p></div></section>}>
                 <PolicyPage
                   storeId={store?.id ?? null}
                   storeName={brandName}
@@ -2811,7 +3878,9 @@ function App() {
                   whatsappPhone={whatsappPhone}
                   onNavigate={handleNavigation}
                 />
+              </Suspense>
               ) : route.page === 'editorial' ? (
+              <Suspense fallback={<section className="section" aria-busy="true"><div className="container"><p className="empty-results" role="status">{content.shop.loadingProducts}</p></div></section>}>
                 <EditorialPage
                   slug={route.slug}
                   storeName={brandName}
@@ -2819,6 +3888,7 @@ function App() {
                   whatsappPhone={whatsappPhone}
                   onNavigate={handleNavigation}
                 />
+              </Suspense>
               ) : (
                 <Suspense fallback={<section className="admin-page"><p className="admin-muted">Loading admin portal...</p></section>}>
                   <AdminPage
@@ -2832,6 +3902,46 @@ function App() {
               )}
       </main>
 
+      {route.page === 'home' && themeOneActive && (
+        <section className="theme1-watermark-banner" aria-label={content.sections.shop}>
+          <div className="theme1-watermark-stage">
+            <p className="theme1-giant-wordmark" aria-hidden="true">{logoText.toLocaleLowerCase(locale)}</p>
+            <img className="theme1-watermark-product" src={content.theme1.spotlight.image} alt="" loading="lazy" />
+          </div>
+          <a className="theme1-full-cta" href="/products" onClick={handleNavigation}>
+            {content.theme1.fullShopLabel}<FiArrowRight aria-hidden="true" />
+          </a>
+        </section>
+      )}
+
+      {chicStorefrontActive ? (
+        <ChicFooter
+          brandName={brandName}
+          description={content.footer.storeDescription}
+          phone={phone}
+          email={contactEmail}
+          whatsappUrl={whatsappPhone ? whatsappUrl : ''}
+          whatsappLabel={content.footer.whatsappLabel}
+          instagram={socialLinks.instagram}
+          tiktok={socialLinks.tiktok}
+          facebook={socialLinks.facebook}
+          pinterest={socialLinks.pinterest}
+          linkGroups={[
+            { title: content.footer.linksTitle, links: content.footer.links },
+            { title: content.footer.informationTitle, links: content.footer.information },
+          ]}
+          newsletter={{
+            ...content.footer.newsletter,
+            email: newsletterEmail,
+            busy: newsletterBusy,
+            message: newsletterMessage,
+            onEmail: setNewsletterEmail,
+            onSubmit: subscribeToNewsletter,
+          }}
+          copyright={content.footer.copyright}
+          onNavigate={handleNavigation}
+        />
+      ) : (
       <footer className="footer" id="contact" data-section>
         <div className="container">
           <div className="footer-top">
@@ -2930,6 +4040,7 @@ function App() {
           </div>
         </div>
       </footer>
+      )}
 
       {cartFlight && (
         <span
@@ -2985,7 +4096,7 @@ function App() {
                 <p className="section-kicker">
                   {recentlyAddedProduct ? content.cart.addedTitle : content.cart.subtitle}
                 </p>
-                <h2>{recentlyAddedProduct ? recentlyAddedProduct.name : content.cart.title} ({itemCount})</h2>
+                <h2>{content.cart.title} ({itemCount})</h2>
               </div>
               <button type="button" className="cart-close" aria-label={content.accessibility.closeCart} onClick={closeCart}>
                 <FiX aria-hidden="true" />
@@ -3011,9 +4122,11 @@ function App() {
                 <div className="cart-lines">
                   {cartItems.map((product) => (
                     <div className="cart-line" key={product.id}>
-                      <img src={product.image_url} alt={product.name} />
+                      <a href={`/products/${product.id}`} onClick={(event) => { closeCart(); handleNavigation(event) }}>
+                        <img src={product.image_url} alt={product.name} />
+                      </a>
                       <div className="cart-line-details">
-                        <strong>{product.name}</strong>
+                        <strong>{product.name}{getVariantLabel(product)}</strong>
                         <span>{formatPrice.format(product.final_price)}</span>
                         <div className="quantity-stepper">
                           <button type="button" aria-label={content.accessibility.decreaseQuantity} onClick={() => changeQuantity(product, -1)}><FiMinus /></button>
@@ -3025,27 +4138,10 @@ function App() {
                     </div>
                   ))}
                 </div>
-                {drawerRecommendations.length > 0 && (
+                {drawerPairing && (
                   <section className="cart-recommendations">
                     <p className="section-kicker">{content.product.pairsWith}</p>
-                    <div className="cart-recommendation-list">
-                      {drawerRecommendations.map((product) => (
-                        <article className="cart-recommendation" key={product.id}>
-                          <img src={product.image_url} alt={product.name} />
-                          <div>
-                            <strong>{product.name}</strong>
-                            <span>{formatPrice.format(product.final_price)}</span>
-                          </div>
-                          <button
-                            type="button"
-                            aria-label={`${content.labels.addToCart}: ${product.name}`}
-                            onClick={(event) => addToCart(product, 1, event.currentTarget)}
-                          >
-                            <FiPlus aria-hidden="true" />
-                          </button>
-                        </article>
-                      ))}
-                    </div>
+                    {pairing(drawerPairing)}
                   </section>
                 )}
                 <div className="cart-panel-footer">

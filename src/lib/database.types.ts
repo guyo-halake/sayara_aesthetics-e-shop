@@ -1,3 +1,6 @@
+import type { AccountData, AccountOrder } from './account'
+import type { TrackedOrder } from './orders'
+
 export type Json =
   | string
   | number
@@ -40,11 +43,16 @@ export type Product = {
   store_id: string
   name: string
   product_type: string
+  category_id: string | null
   description: string
   base_price: number
   final_price: number
+  minimum_discount_percent: number
+  maximum_discount_percent: number
   stock_count: number
   restock_url: string | null
+  supplier_phone: string | null
+  supplier_email: string | null
   image_url: string
   volume_label: string
   key_benefit: string
@@ -69,6 +77,30 @@ export type ProductImage = {
   image_type: 'gallery' | 'texture' | 'application' | 'lifestyle' | 'packaging'
   sort_order: number
   created_at: string
+}
+
+export type ProductCategory = {
+  id: string
+  store_id: string
+  name: string
+  slug: string
+  sort_order: number
+  is_active: boolean
+  created_at: string
+}
+
+export type StoreCart = {
+  cart_token: string
+  store_id: string
+  items: Json
+  customer_name: string | null
+  customer_email: string | null
+  customer_phone: string | null
+  status: 'active' | 'cleared'
+  /** Browser, system, device, language, time zone, referrer, screen and country of the shopper. */
+  visitor?: { [key: string]: string | undefined } | null
+  created_at: string
+  updated_at: string
 }
 
 export type ProductRitualStep = {
@@ -177,6 +209,23 @@ export type Order = {
   tracking_carrier: string | null
   tracking_number: string | null
   tracking_url: string | null
+  order_number: string | null
+  recipient_email: string | null
+  delivery_country?: string
+  delivery_window?: string | null
+  delivery_contact?: string | null
+}
+
+export type StoreCustomer = {
+  id: string
+  store_id: string
+  user_id: string | null
+  full_name: string
+  username: string | null
+  email: string | null
+  phone: string | null
+  location: string
+  created_at: string
 }
 
 export type OrderItem = {
@@ -192,6 +241,7 @@ export type OrderItem = {
   line_total: number
   created_at: string
   product_image_snapshot: string
+  variant_label: string
 }
 
 export type InventoryMovement = {
@@ -217,6 +267,21 @@ export type OrderEvent = {
   actor_user_id: string | null
   details: Json
   created_at: string
+}
+
+export type ProductRequest = {
+  id: string
+  store_id: string
+  product_name: string
+  customer_name: string
+  customer_email: string | null
+  customer_phone: string | null
+  quantity: number
+  source: 'website' | 'whatsapp' | 'phone' | 'social' | 'other'
+  status: 'open' | 'ordered' | 'closed'
+  notes: string
+  created_at: string
+  updated_at: string
 }
 
 export type Payment = {
@@ -255,11 +320,57 @@ export type DeliveryZone = {
   name: string
   region: string
   delivery_fee: number
+  minimum_delivery_fee: number
+  maximum_delivery_fee: number
   estimated_days_min: number | null
   estimated_days_max: number | null
   is_active: boolean
   created_at: string
   updated_at: string
+}
+
+export type DeliveryMethod = {
+  id: string
+  store_id: string
+  name: string
+  coverage: string
+  sort_order: number
+  is_active: boolean
+  /** Parcel services that drop at a stage need the stage name and a time; riders do not. */
+  needs_stage?: boolean
+  created_at: string
+}
+
+export type MessageEvent =
+  | 'welcome' | 'order_received' | 'payment_received' | 'order_confirmed'
+  | 'order_packaging' | 'order_on_the_way' | 'order_delivered' | 'order_cancelled'
+
+export type MessageTemplate = {
+  store_id: string
+  event: MessageEvent
+  channel: 'whatsapp' | 'email'
+  enabled: boolean
+  subject: string
+  body: string
+  updated_at: string
+}
+
+export type OutboxMessage = {
+  id: string
+  store_id: string
+  event: string
+  channel: 'whatsapp' | 'email'
+  recipient: string
+  subject: string
+  body: string
+  order_id: string | null
+  customer_id: string | null
+  status: 'queued' | 'sending' | 'sent' | 'failed'
+  attempts: number
+  last_error: string | null
+  created_at: string
+  claimed_at: string | null
+  sent_at: string | null
 }
 
 export type WhatsAppConversation = {
@@ -288,6 +399,14 @@ export type WhatsAppMessage = {
   delivery_status: 'received' | 'queued' | 'sent' | 'delivered' | 'read' | 'failed'
   provider_payload: Json
   created_at: string
+}
+
+export type PushSubscriptionRow = {
+  endpoint: string
+  store_id: string
+  user_id: string
+  p256dh: string
+  auth: string
 }
 
 export type Database = {
@@ -323,6 +442,11 @@ export type Database = {
           | 'ingredients'
           | 'how_to_use'
           | 'warnings'
+          | 'category_id'
+          | 'supplier_phone'
+          | 'supplier_email'
+          | 'minimum_discount_percent'
+          | 'maximum_discount_percent'
         > & Partial<Pick<
           Product,
           | 'volume_label'
@@ -331,12 +455,23 @@ export type Database = {
           | 'ingredients'
           | 'how_to_use'
           | 'warnings'
+          | 'category_id'
+          | 'supplier_phone'
+          | 'supplier_email'
+          | 'minimum_discount_percent'
+          | 'maximum_discount_percent'
         >> & {
           id?: string
           created_at?: string
           updated_at?: string
         }
         Update: Partial<Database['public']['Tables']['products']['Insert']>
+        Relationships: []
+      }
+      push_subscriptions: {
+        Row: PushSubscriptionRow
+        Insert: PushSubscriptionRow
+        Update: Partial<PushSubscriptionRow>
         Relationships: []
       }
       orders: {
@@ -391,6 +526,13 @@ export type Database = {
         Update: Partial<OrderEvent>
         Relationships: []
       }
+      product_requests: {
+        Row: ProductRequest
+        Insert: Pick<ProductRequest, 'store_id' | 'product_name' | 'customer_name'> &
+          Partial<Omit<ProductRequest, 'store_id' | 'product_name' | 'customer_name'>>
+        Update: Partial<ProductRequest>
+        Relationships: []
+      }
       payments: {
         Row: Payment
         Insert: Pick<Payment, 'store_id' | 'order_id' | 'method' | 'amount' | 'currency_code'> &
@@ -410,6 +552,25 @@ export type Database = {
         Insert: Pick<DeliveryZone, 'store_id' | 'name' | 'region'> &
           Partial<Omit<DeliveryZone, 'store_id' | 'name' | 'region'>>
         Update: Partial<DeliveryZone>
+        Relationships: []
+      }
+      message_templates: {
+        Row: MessageTemplate
+        Insert: MessageTemplate
+        Update: Partial<Pick<MessageTemplate, 'enabled' | 'subject' | 'body' | 'updated_at'>>
+        Relationships: []
+      }
+      message_outbox: {
+        Row: OutboxMessage
+        Insert: never
+        Update: never
+        Relationships: []
+      }
+      delivery_methods: {
+        Row: DeliveryMethod
+        Insert: Pick<DeliveryMethod, 'store_id' | 'name'> &
+          Partial<Omit<DeliveryMethod, 'store_id' | 'name'>>
+        Update: Partial<DeliveryMethod>
         Relationships: []
       }
       whatsapp_conversations: {
@@ -438,6 +599,29 @@ export type Database = {
           created_at?: string
         }
         Update: Partial<Database['public']['Tables']['product_images']['Insert']>
+        Relationships: []
+      }
+      product_categories: {
+        Row: ProductCategory
+        Insert: Omit<ProductCategory, 'id' | 'created_at' | 'sort_order' | 'is_active'> & {
+          id?: string
+          created_at?: string
+          sort_order?: number
+          is_active?: boolean
+        }
+        Update: Partial<Database['public']['Tables']['product_categories']['Insert']>
+        Relationships: []
+      }
+      store_customers: {
+        Row: StoreCustomer
+        Insert: Pick<StoreCustomer, 'store_id' | 'full_name'> & Partial<StoreCustomer>
+        Update: Partial<StoreCustomer>
+        Relationships: []
+      }
+      store_carts: {
+        Row: StoreCart
+        Insert: Pick<StoreCart, 'cart_token' | 'store_id'> & Partial<Omit<StoreCart, 'cart_token' | 'store_id'>>
+        Update: Partial<StoreCart>
         Relationships: []
       }
       product_ritual_steps: {
@@ -482,7 +666,70 @@ export type Database = {
       }
     }
     Views: Record<string, never>
-    Functions: Record<string, never>
+    Functions: {
+      save_store_cart: {
+        Args: {
+          p_cart_token: string
+          p_store_id: string
+          p_items: Json
+          p_customer_name?: string | null
+          p_customer_email?: string | null
+          p_customer_phone?: string | null
+          p_visitor?: Json | null
+        }
+        Returns: undefined
+      }
+      place_store_order: {
+        Args: {
+          p_store_id: string
+          p_checkout_token: string
+          p_items: Json
+          p_details: Json
+          p_expected_total: number
+        }
+        Returns: { order_number: string; total_amount: number }
+      }
+      get_store_order: {
+        Args: { p_store_id: string; p_order_number: string; p_phone: string }
+        Returns: TrackedOrder | null
+      }
+      get_my_account: { Args: { p_store_id: string }; Returns: AccountData | null }
+      add_store_admin: { Args: { p_store_id: string; p_email: string; p_phone?: string }; Returns: undefined }
+      list_store_admins: {
+        Args: { p_store_id: string }
+        Returns: { email: string; role: 'owner' | 'admin'; confirmed: boolean; added_at: string }[]
+      }
+      get_my_orders: { Args: { p_store_id: string }; Returns: AccountOrder[] | null }
+      is_username_available: { Args: { p_store_id: string; p_username: string }; Returns: boolean }
+      save_my_profile: { Args: { p_store_id: string; p_details: Json }; Returns: undefined }
+      save_my_lists: {
+        Args: { p_store_id: string; p_wishlist: Json; p_bag: Json; p_bag_variants: Json }
+        Returns: undefined
+      }
+      claim_store_order: {
+        Args: { p_store_id: string; p_order_number: string; p_phone: string }
+        Returns: undefined
+      }
+      submit_order_payment: {
+        Args: { p_store_id: string; p_order_number: string; p_phone: string; p_reference: string }
+        Returns: undefined
+      }
+      submit_order_review: {
+        Args: {
+          p_store_id: string
+          p_order_number: string
+          p_phone: string
+          p_order_item_id: string
+          p_rating: number
+          p_comment: string
+        }
+        Returns: undefined
+      }
+      quote_delivery_fee: {
+        Args: { p_store_id: string; p_county: string; p_subtotal: number }
+        Returns: { delivery_fee: number; fee_status: 'free' | 'set' | 'to_confirm' }[]
+      }
+    }
     Enums: Record<string, never>
     CompositeTypes: Record<string, never>
   }

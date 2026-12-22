@@ -1,0 +1,253 @@
+/* Login, profile and order tracking. Colours come from the Chic theme, with fallbacks for the other two. */
+.account-page,
+.order-page {
+  --a-ink: var(--ink, var(--black));
+  --a-soft: var(--ink-soft, var(--gray-web));
+  --a-card: var(--tile, var(--white));
+  --a-field: #fffafa;
+  --a-line: var(--gold-soft, var(--light-gray));
+  --a-hair: color-mix(in srgb, var(--a-line) 50%, transparent);
+  --a-accent: var(--wine, var(--hoockers-green));
+  --a-display: var(--display, var(--ff-sora));
+  --a-glide: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.account-page {
+  min-height: 60vh;
+  padding: clamp(1.6rem, 2vw, 3rem) var(--side, 1.6rem) clamp(3rem, 4vw, 6rem);
+  color: var(--a-ink);
+  font-size: 1.4rem;
+}
+
+/* ---------- login ---------- */
+.account-auth { display: grid; align-items: start; justify-items: center; }
+
+.account-card {
+  width: min(100%, 44rem);
+  padding: clamp(2rem, 2.4vw, 3.2rem);
+  border-radius: 1.6rem;
+  background: var(--a-card);
+  text-align: center;
+  animation: account-lift 0.7s var(--a-glide) backwards;
+}
+
+.account-card:has(.account-fields) { width: min(100%, 64rem); }
+.account-card .chic-logo { height: 7.6rem; margin-inline: auto; }
+.account-card h1 { margin-top: 1.2rem; font-family: var(--a-display); font-size: 2.2rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; }
+.account-card > p { max-width: 42ch; margin: 0.5rem auto 1.8rem; color: var(--a-soft); line-height: 1.5; }
+.account-card form { display: grid; gap: 1.3rem; text-align: left; }
+
+@keyframes account-lift {
+  from { opacity: 0; transform: translateY(1.8rem); }
+}
+
+.account-switch { display: grid; padding: 0.4rem; border: 1px solid var(--a-line); border-radius: 99.9rem; margin-bottom: 1.8rem; grid-template-columns: 1fr 1fr; }
+.account-switch button { min-height: 4rem; border-radius: 99.9rem; color: var(--a-soft); font-size: 1.4rem; font-weight: 500; text-align: center; transition: background-color 0.3s, color 0.3s; }
+.account-switch button[aria-pressed='true'] { background: var(--a-ink); color: #fff; }
+
+.account-fields { display: grid; gap: 1.3rem 1.4rem; grid-template-columns: 1fr 1fr; }
+.account-field { display: grid; min-width: 0; align-content: start; gap: 0.5rem; color: var(--a-soft); font-size: 1.25rem; font-weight: 500; }
+.account-field > span { position: relative; display: block; }
+.account-field span > svg { position: absolute; top: 50%; left: 1.3rem; width: 1.8rem; height: 1.8rem; margin-top: -0.9rem; color: var(--gold, var(--a-accent)); pointer-events: none; transition: color 0.25s, transform 0.4s var(--a-glide); }
+.account-field span:focus-within > svg { color: var(--a-accent); transform: scale(1.14) rotate(-6deg); }
+.account-field input { width: 100%; height: 4.6rem; padding: 0 1.2rem 0 4rem; border: 1px solid #e6c6c4; border-radius: 0.9rem; background: var(--a-field); color: var(--a-ink); font-family: inherit; font-size: 1.5rem; }
+.account-field input:focus { border-color: var(--a-accent); outline: 1px solid var(--a-accent); }
+.account-field input:read-only { background: none; color: var(--a-soft); }
+.account-field span:has(button) > input { padding-right: 4.8rem; }
+.account-field button { position: absolute; top: 0; right: 0; display: grid; width: 4.6rem; height: 4.6rem; color: var(--a-soft); font-size: 2rem; place-items: center; }
+
+.account-page .btn { display: flex; min-height: 4.8rem; align-items: center; justify-content: center; padding: 0 2.6rem; font-size: 1.45rem; text-align: center; }
+.account-card .btn { width: 100%; max-width: none; margin-top: 0.4rem; }
+.account-text-button { display: inline-flex; min-height: 3.6rem; align-items: center; justify-content: center; gap: 0.6rem; color: var(--a-accent); font-size: 1.35rem; font-weight: 500; }
+.account-text-button:hover, .account-inline-link { text-decoration: underline; text-underline-offset: 3px; }
+.account-inline-link { display: inline; font-weight: 600; }
+.account-text-button.is-forgot { width: fit-content; min-height: 2.4rem; justify-self: end; margin-top: -0.6rem; }
+.account-error, .account-note { padding: 1rem 1.3rem; border-radius: 0.9rem; font-size: 1.35rem; line-height: 1.45; }
+.account-error { background: #fbdcdc; color: #8f1f33; }
+.account-note { background: #e6efe2; color: #2f5130; }
+
+/* ---------- profile ---------- */
+.account-layout { display: grid; align-items: start; gap: clamp(1.6rem, 2vw, 3rem); grid-template-columns: clamp(24rem, 20vw, 32rem) minmax(0, 1fr); }
+.account-side { position: sticky; top: 8.6rem; display: grid; justify-items: center; padding: 2.2rem 1.6rem 1.8rem; border-radius: 1.4rem; background: var(--a-card); text-align: center; animation: account-lift 0.7s var(--a-glide) backwards; }
+.account-side .chic-logo { height: 5rem; }
+.account-avatar { display: grid; width: 7rem; height: 7rem; border: 1px solid var(--a-line); border-radius: 50%; margin: 1.6rem 0 1rem; background: var(--blush, var(--white)); color: var(--a-accent); font-family: var(--a-display); font-size: 2.8rem; font-weight: 600; place-items: center; }
+.account-side h1 { font-family: var(--a-display); font-size: 1.9rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.3; overflow-wrap: anywhere; }
+.account-username { color: var(--a-accent); font-weight: 500; }
+.account-facts { display: grid; gap: 0.6rem; margin: 1.2rem 0 1.4rem; color: var(--a-soft); font-size: 1.3rem; }
+.account-facts li { display: flex; align-items: center; justify-content: center; gap: 0.7rem; overflow-wrap: anywhere; }
+.account-facts svg { flex: none; color: var(--gold, var(--a-accent)); font-size: 1.7rem; }
+.account-side nav { display: grid; width: 100%; gap: 0.3rem; padding-top: 1.2rem; border-top: 1px solid var(--a-hair); }
+.account-side nav button { display: flex; min-height: 4.4rem; align-items: center; gap: 1.1rem; padding: 0 1.4rem; border-radius: 0.9rem; font-size: 1.4rem; font-weight: 500; text-align: left; transition: background-color 0.25s, color 0.25s; }
+.account-side nav svg { font-size: 2.1rem; }
+.account-side nav button:hover { background: var(--blush, var(--cultured-1)); }
+.account-side nav button[aria-current] { background: var(--a-ink); color: #fff; }
+.account-side > small { margin-top: 1.2rem; color: var(--a-soft); font-size: 1.2rem; }
+
+.account-main { display: grid; min-width: 0; gap: 1.4rem; animation: account-lift 0.6s var(--a-glide) backwards; }
+.account-main > h2 { font-family: var(--a-display); font-size: 2.2rem; font-weight: 600; letter-spacing: -0.02em; }
+
+.account-filters { display: grid; padding: 1.2rem; border-radius: 1.4rem; background: var(--a-card); grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.account-filters button { display: grid; min-height: 7rem; align-content: center; justify-items: center; gap: 0.6rem; border-radius: 1rem; color: var(--a-soft); font-size: 1.3rem; font-weight: 500; text-align: center; transition: background-color 0.25s, color 0.25s; }
+.account-filters button > span:first-child { position: relative; font-size: 2.6rem; line-height: 1; }
+.account-filters button > span:first-child svg { display: block; }
+.account-filters b { position: absolute; top: -0.5rem; right: -1.1rem; min-width: 1.8rem; padding: 0 0.4rem; border-radius: 0.9rem; background: var(--a-accent); color: #fff; font-size: 1.1rem; font-weight: 600; line-height: 1.8rem; }
+.account-filters button:hover { color: var(--a-accent); }
+.account-filters button[aria-pressed='true'] { background: var(--blush, var(--cultured-1)); color: var(--a-ink); }
+
+.account-orders { display: grid; gap: 1.4rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 46rem), 1fr)); }
+.account-orders > li { display: grid; align-content: space-between; gap: 1.2rem; padding: 1.6rem 1.8rem; border-radius: 1.4rem; background: var(--a-card); }
+.account-orders :is(header, footer) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+.account-orders header strong { font-family: var(--figures, inherit); font-size: 1.5rem; }
+.account-page small { display: block; color: var(--a-soft); font-size: 1.25rem; font-weight: 400; }
+.account-status { padding: 0.4rem 1.1rem; border-radius: 99.9rem; background: var(--blush, var(--cultured-1)); color: var(--a-accent); font-size: 1.25rem; font-weight: 500; white-space: nowrap; }
+.account-status.is-received { background: #dfeadb; color: #2f5130; }
+.account-status:is(.is-cancelled, .is-failed, .is-voided) { background: #ece3e2; color: var(--a-soft); }
+.account-order-items { display: flex; min-width: 0; align-items: center; gap: 0.8rem; }
+.account-order-items img { width: 6.4rem; height: 6.4rem; flex: none; padding: 0.4rem; border-radius: 0.9rem; background: var(--page, var(--cultured-1)); object-fit: contain; }
+.account-order-items p { display: -webkit-box; overflow: hidden; min-width: 0; margin-left: 0.4rem; font-size: 1.35rem; line-height: 1.45; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.account-order-line { display: grid; gap: 0.5rem; grid-template-columns: repeat(5, 1fr); }
+.account-order-line i { height: 3px; border-radius: 2px; background: var(--a-hair); }
+.account-order-line i.is-done { background: var(--a-accent); }
+.account-orders footer p { color: var(--a-soft); font-size: 1.3rem; }
+.account-orders footer p strong { display: block; color: var(--a-ink); font-family: var(--figures, inherit); font-size: 1.7rem; }
+.account-orders footer > div { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-left: auto; }
+
+.account-pill { display: inline-flex; width: fit-content; min-height: 4rem; align-items: center; justify-content: center; padding: 0 1.6rem; border: 1.2px solid var(--a-ink); border-radius: 99.9rem; color: var(--a-ink); font-size: 1.35rem; font-weight: 500; text-align: center; transition: background-color 0.25s, border-color 0.25s, color 0.25s; }
+.account-pill:is(:hover, .is-main):not(:disabled) { background: var(--a-ink); color: #fff; }
+.account-pill.is-main:hover:not(:disabled) { border-color: var(--a-accent); background: var(--a-accent); }
+.account-pill:disabled { border-color: var(--a-line); color: var(--a-soft); }
+
+.account-hint { color: var(--a-soft); font-size: 1.3rem; }
+.account-hint a { display: inline; color: var(--a-accent); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+.account-empty { display: grid; justify-items: center; gap: 0.9rem; padding: 4rem 1.6rem; color: var(--a-soft); text-align: center; }
+.account-empty > svg { color: var(--gold, var(--a-accent)); font-size: 4.6rem; }
+.account-empty h2 { color: var(--a-ink); font-family: var(--a-display); font-size: 1.9rem; font-weight: 600; }
+.account-empty .btn { width: auto; margin-top: 0.8rem; }
+
+.account-totals { display: grid; gap: 1.4rem; grid-template-columns: 1fr 1fr; }
+.account-totals > div { padding: 1.6rem 1.8rem; border-radius: 1.4rem; background: var(--a-card); }
+.account-totals dt { color: var(--a-soft); font-size: 1.3rem; }
+.account-totals dd { font-family: var(--figures, inherit); font-size: 2.4rem; font-weight: 600; }
+.account-rows { display: grid; border-radius: 1.4rem; background: var(--a-card); }
+.account-rows:empty { display: none; }
+.account-rows li { display: grid; align-items: center; gap: 1.2rem; padding: 1.3rem 1.8rem; grid-template-columns: minmax(0, 1fr) auto 13rem; }
+.account-rows li + li { border-top: 1px solid var(--a-hair); }
+.account-rows li > div strong { font-weight: 600; overflow-wrap: anywhere; }
+.account-rows li > strong { font-family: var(--figures, inherit); font-size: 1.5rem; }
+.account-rows li > :last-child { justify-self: end; }
+
+.account-wishlist { display: grid; gap: 1.4rem; grid-template-columns: repeat(auto-fill, minmax(min(46%, 20rem), 1fr)); }
+.account-wishlist li { display: grid; align-content: space-between; gap: 0.8rem; padding: 1.4rem; border-radius: 1.4rem; background: var(--a-card); }
+.account-wishlist img { width: 100%; height: 14rem; margin-bottom: 0.8rem; object-fit: contain; }
+.account-wishlist strong { font-size: 1.35rem; font-weight: 500; line-height: 1.4; }
+.account-wishlist p { font-family: var(--figures, inherit); font-weight: 600; }
+.account-wishlist div { display: flex; align-items: center; gap: 0.4rem; }
+.account-wishlist .account-pill { min-width: 0; flex: 1; padding: 0 0.8rem; }
+.account-heart { display: grid; width: 4rem; height: 4rem; flex: none; color: var(--a-accent); font-size: 2.1rem; place-items: center; }
+
+.account-details { display: grid; gap: 1.4rem; }
+.account-details form { display: grid; gap: 1.4rem; padding: clamp(1.6rem, 1.6vw, 2.4rem); border-radius: 1.4rem; background: var(--a-card); }
+.account-details .btn { width: fit-content; max-width: none; }
+
+/* ---------- paying ---------- */
+.pay-now, .pay-till { display: grid; gap: 1.2rem; }
+.order-page .pay-amount { display: flex; align-items: center; gap: 0.8rem; color: var(--a-soft); font-size: 1.4rem; }
+.pay-amount svg { display: none; }
+.order-pay-first { padding: 0; margin-top: 1.4rem; border-radius: 1.2rem; }
+.order-pay-first .checkout-section { padding: clamp(1.6rem, 1.8vw, 2.8rem); border-radius: 1.2rem; background: var(--a-card); }
+.pay-amount strong { color: var(--a-ink); font-family: var(--figures, inherit); font-size: 2.2rem; }
+.pay-options { display: grid; align-items: end; gap: 1.2rem; grid-template-columns: minmax(0, 1fr) auto auto; }
+.pay-options .btn { display: inline-flex; min-height: 4.6rem; align-items: center; justify-content: center; gap: 0.7rem; padding: 0 2.2rem; }
+.pay-options .btn svg { font-size: 2rem; }
+.pay-waiting { display: flex; align-items: center; gap: 1.8rem; }
+.pay-waiting > span { display: grid; width: 6rem; height: 6rem; flex: none; border: 1.4px solid var(--a-accent); border-radius: 50%; color: var(--a-accent); font-size: 3rem; place-items: center; animation: account-pulse 2.2s ease-out infinite; }
+.pay-waiting strong { font-size: 1.6rem; }
+.pay-waiting p { margin-top: 0.2rem; color: var(--a-soft); font-size: 1.4rem; line-height: 1.5; }
+.pay-till { padding-top: 1.2rem; border-top: 1px solid var(--a-hair); }
+.pay-till summary { min-height: 3.2rem; color: var(--a-accent); font-size: 1.35rem; font-weight: 500; cursor: pointer; }
+.pay-till[open] > * + * { margin-top: 1.2rem; }
+
+/* ---------- tracking ---------- */
+.order-lookup .checkout-section { padding: clamp(1.6rem, 1.5vw, 2.4rem); border-radius: 1.2rem; background: var(--a-card); }
+.order-lookup-fields { display: grid; align-items: end; gap: 1.2rem; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto; }
+.order-lookup-fields .btn { min-height: 4.6rem; padding: 0 2.8rem; }
+.order-page .order-help { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 1.8rem; color: var(--a-soft); font-size: 1.3rem; }
+.order-help a { display: inline-flex; min-height: 3.2rem; align-items: center; gap: 0.5rem; color: var(--a-accent); font-weight: 500; }
+.order-help a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.order-help svg { font-size: 1.7rem; }
+
+.order-switcher { display: flex; overflow-x: auto; gap: 0.8rem; padding: 1.4rem 0 0.4rem; scrollbar-width: none; }
+.order-switcher button { flex: none; padding: 0.9rem 1.5rem; border: 1px solid var(--a-line); border-radius: 1rem; color: var(--a-soft); font-size: 1.2rem; text-align: left; transition: background-color 0.25s, border-color 0.25s; }
+.order-switcher strong { display: block; color: var(--a-ink); font-size: 1.35rem; }
+.order-switcher button[aria-pressed='true'] { border-color: var(--a-accent); background: var(--a-card); }
+
+.order-page .order-now { padding: clamp(1.6rem, 1.8vw, 2.8rem); border-radius: 1.2rem; margin: 1.4rem 0; background: var(--a-card); }
+.order-now header { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 0.8rem 2rem; }
+.order-now header p { margin-top: 0.3rem; font-size: 1.5rem; line-height: 1.5; }
+.order-now h2 { font-family: var(--figures, inherit); }
+
+.order-stages { display: grid; margin-top: 1rem; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.order-stages li { position: relative; display: grid; align-content: start; justify-items: center; gap: 0.9rem; color: var(--a-soft); text-align: center; }
+.order-stages li:not(:first-child)::before { position: absolute; top: 2.3rem; right: calc(50% + 2.9rem); left: calc(-50% + 2.9rem); height: 2px; background: var(--a-hair); content: ''; }
+.order-stages li:is(.is-done, .is-current)::before { background: var(--a-accent); transform-origin: left; animation: account-line 0.7s var(--a-glide) backwards; }
+.order-stages li > span { display: grid; width: 4.6rem; height: 4.6rem; border: 1.4px solid var(--a-line); border-radius: 50%; font-size: 2.2rem; place-items: center; }
+.order-stages li.is-done > span { border-color: var(--a-accent); background: var(--a-accent); color: #fff; }
+.order-stages li.is-current > span { border-color: var(--a-accent); color: var(--a-accent); animation: account-pulse 2.2s ease-out infinite; }
+.order-stages strong { display: block; font-size: 1.35rem; font-weight: 500; line-height: 1.35; }
+.order-stages li:is(.is-done, .is-current) strong { color: var(--a-ink); }
+.order-stages time { display: block; font-size: 1.2rem; }
+
+@keyframes account-line { from { transform: scaleX(0); } }
+@keyframes account-pulse {
+  from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--a-accent) 40%, transparent); }
+  to { box-shadow: 0 0 0 1.2rem transparent; }
+}
+
+.order-map iframe { display: block; width: 100%; height: clamp(24rem, 22vw, 42rem); border: 0; border-radius: 1rem; background: var(--blush, var(--cultured-1)); }
+.order-map > p { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem 1.6rem; }
+.order-map > p a { display: inline-flex; min-height: 3.2rem; align-items: center; gap: 0.5rem; color: var(--a-accent); font-weight: 500; }
+
+@media (max-width: 900px) {
+  .account-layout { grid-template-columns: 1fr; }
+  .account-side { position: static; justify-items: start; padding: 1.6rem; column-gap: 1.4rem; grid-template-columns: auto 1fr; text-align: left; }
+  .account-side .chic-logo { height: 4.4rem; margin-bottom: 1.2rem; grid-column: 1 / -1; }
+  .account-avatar { width: 5.6rem; height: 5.6rem; margin: 0; font-size: 2.2rem; grid-row: 2 / 4; }
+  .account-side h1 { align-self: end; }
+  .account-side h1:has(+ .account-facts) { align-self: center; grid-row: 2 / 4; }
+  .account-facts { margin: 1.2rem 0; grid-column: 1 / -1; }
+  .account-facts li { justify-content: start; }
+  .account-side nav { display: flex; overflow-x: auto; padding-top: 1rem; grid-column: 1 / -1; scrollbar-width: none; }
+  .account-side nav button { flex: none; gap: 0.6rem; padding: 0 1.2rem; font-size: 1.35rem; }
+  .account-side > small { display: none; }
+}
+
+@media (max-width: 640px) {
+  .account-fields { grid-template-columns: 1fr; }
+  .account-card { padding: 1.8rem 1.6rem 2rem; }
+  .account-card .chic-logo { height: 6rem; }
+  .account-filters { padding: 0.8rem; grid-template-columns: repeat(3, 1fr); }
+  .account-orders > li { padding: 1.4rem; }
+  .account-order-items img { width: 5.4rem; height: 5.4rem; }
+  .account-order-items img:nth-of-type(n + 3) { display: none; }
+  .account-rows li { padding: 1.2rem 1.4rem; gap: 0.6rem 1rem; grid-template-columns: minmax(0, 1fr) auto; }
+  .account-rows li > :last-child { justify-self: start; }
+  .account-rows li > .account-pill:last-child { justify-self: end; grid-column: 1 / -1; }
+  .account-side nav { display: grid; gap: 0; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .account-side nav button { display: grid; min-height: 6rem; align-content: center; justify-items: center; gap: 0.5rem; padding: 0 0.2rem; font-size: 1.1rem; text-align: center; }
+  .account-totals dd { font-size: 2rem; }
+  .account-details .btn { width: 100%; }
+  .order-lookup-fields, .pay-options { grid-template-columns: 1fr; }
+  .pay-options .btn { width: 100%; max-width: none; }
+  .order-lookup-fields .btn { width: 100%; max-width: none; justify-content: center; }
+
+  .order-stages { gap: 0; grid-template-columns: 1fr; }
+  .order-stages li { justify-items: start; gap: 1.4rem; padding-bottom: 1.8rem; grid-template-columns: 4rem 1fr; text-align: left; }
+  .order-stages li:last-child { padding-bottom: 0; }
+  .order-stages li > span { width: 4rem; height: 4rem; font-size: 2rem; }
+  .order-stages li > div { align-self: center; }
+  .order-stages li:not(:first-child)::before { top: -1.6rem; right: auto; left: 1.95rem; width: 2px; height: 1.4rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .account-card, .account-side, .account-main, .order-stages li, .order-stages li > span, .order-stages li::before { animation: none !important; }
+}
