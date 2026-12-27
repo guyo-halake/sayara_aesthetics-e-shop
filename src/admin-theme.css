@@ -2161,3 +2161,32 @@
     display: none;
   }
 }
+
+/* Errors float above open dialogs so a failed save is never hidden. */
+.admin-app-root .admin-page .admin-error-float {
+  position: fixed;
+  z-index: 10050;
+  top: 1.6rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(60rem, calc(100vw - 3.2rem));
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  box-shadow: 0 1.2rem 3.2rem rgba(29, 21, 23, 0.18);
+}
+.admin-app-root .admin-page .admin-error-float span {
+  flex: 1;
+}
+.admin-app-root .admin-page .admin-error-float button {
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  padding: 0.2rem;
+  font-size: 1.6rem;
+  line-height: 0;
+}
+.admin-app-root .admin-page .admin-category-list li .admin-pill {
+  margin-left: auto;
+}

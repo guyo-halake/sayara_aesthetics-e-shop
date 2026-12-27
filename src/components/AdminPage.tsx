@@ -152,9 +152,18 @@ const isInPeriod = (value: string, period: OverviewPeriod, timeZone: string) => 
 const getErrorText = (err: unknown) => {
   if (err instanceof Error) return err.message
   if (typeof err === 'object' && err !== null && 'message' in err) {
-    return String((err as { message: unknown }).message)
+    const { code, message } = err as { code?: unknown; message: unknown }
+    if (code === '23505') return 'That name is already used. Pick a different one.'
+    if (code === '42501') return 'Your account is not allowed to change this.'
+    return String(message)
   }
   return 'An unexpected error occurred.'
+}
+
+/** Supabase reports success when its access rules quietly match no rows, so count them. */
+const requireRows = <T,>(rows: T[] | null, action: string) => {
+  if (!rows?.length) throw new Error(`Nothing was ${action}. Reload the page and try again; if it keeps happening, your account may not have permission.`)
+  return rows
 }
 
 const getWhatsAppHref = (phone: string | null | undefined, message: string) => {
@@ -1106,6 +1115,40 @@ export function AdminPage({
     }
   }
 
+  const handleDeleteCategory = async (category: { id: string; name: string }, productCount: number) => {
+    if (!supabase || !adminStore) return
+    if (productCount > 0) {
+      setErrorMessage(`"${category.name}" still has ${productCount} ${productCount === 1 ? 'product' : 'products'}. Move ${productCount === 1 ? 'it' : 'them'} to another category first, then delete it.`)
+      return
+    }
+    const confirmed = await confirmAction({
+      title: `Delete the category “${category.name}”?`,
+      body: 'No products use it. This cannot be undone.',
+      confirmLabel: 'Delete category',
+      danger: true,
+    })
+    if (!confirmed) return
+    setBusyAction(`delete-category-${category.id}`)
+    setErrorMessage('')
+    try {
+      const { data: rows, error } = await supabase
+        .from('product_categories')
+        .delete()
+        .eq('id', category.id)
+        .eq('store_id', adminStore.id)
+        .select('id')
+      if (error) throw error
+      requireRows(rows, 'deleted')
+      setProductCategories((current) => current.filter((item) => item.id !== category.id))
+      announce(`Deleted category "${category.name}".`)
+      onCatalogChanged()
+    } catch (err) {
+      setErrorMessage(`Category was not deleted: ${getErrorText(err)}`)
+    } finally {
+      setBusyAction('')
+    }
+  }
+
   const handleCreateProduct = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (!supabase || !adminStore || !session?.user) return
@@ -1342,7 +1385,7 @@ export function AdminPage({
         }
       }
 
-      const { error } = await supabase
+      const { data: updatedRows, error } = await supabase
         .from('products')
         .update({
           name: editingProduct.name.trim(),
@@ -1360,7 +1403,9 @@ export function AdminPage({
         })
         .eq('id', editingProduct.id)
         .eq('store_id', adminStore.id)
+        .select('id')
       if (error) throw error
+      requireRows(updatedRows, 'saved')
       saved = true
 
       if (uploadedImages.length > 0) {
@@ -1430,12 +1475,14 @@ export function AdminPage({
     setBusyAction(`archive-${product.id}`)
     setErrorMessage('')
     try {
-      const { error } = await supabase
+      const { data: rows, error } = await supabase
         .from('products')
         .update({ is_active: false, is_featured: false })
         .eq('id', product.id)
         .eq('store_id', adminStore.id)
+        .select('id')
       if (error) throw error
+      requireRows(rows, 'archived')
 
       pendingUndo.current = () => void handleRestoreProduct(product)
       announce(`Archived “${product.name}”.`)
@@ -1465,12 +1512,14 @@ export function AdminPage({
     setBusyAction(`delete-${product.id}`)
     setErrorMessage('')
     try {
-      const { error } = await supabase
+      const { data: rows, error } = await supabase
         .from('products')
         .delete()
         .eq('id', product.id)
         .eq('store_id', adminStore.id)
+        .select('id')
       if (error) throw error
+      requireRows(rows, 'deleted')
 
       announce(`Deleted "${product.name}" from the database.`)
       try {
@@ -1493,12 +1542,14 @@ export function AdminPage({
     setBusyAction(`restore-${product.id}`)
     setErrorMessage('')
     try {
-      const { error } = await supabase
+      const { data: rows, error } = await supabase
         .from('products')
         .update({ is_active: true })
         .eq('id', product.id)
         .eq('store_id', adminStore.id)
+        .select('id')
       if (error) throw error
+      requireRows(rows, 'restored')
 
       announce(`“${product.name}” is back in the shop.`)
       await loadAdminData()
@@ -3096,8 +3147,9 @@ export function AdminPage({
         {confirmDialog}
         <Celebration burst={celebrationBurst} />
         {errorMessage && (
-          <p className="admin-error" role="alert">
-            {errorMessage}
+          <p className="admin-error admin-error-float" role="alert">
+            <span>{errorMessage}</span>
+            <button type="button" aria-label="Dismiss message" onClick={() => setErrorMessage('')}><FiX aria-hidden="true" /></button>
           </p>
         )}
 
@@ -4030,7 +4082,21 @@ export function AdminPage({
                       <ul className="admin-category-list">
                         {productCategories.map((category) => {
                           const count = (counts.get(category.id) ?? 0) + (counts.get(`type:${category.name.trim().toLowerCase()}`) ?? 0)
-                          return <li key={category.id}><strong>{category.name}</strong><span className="admin-pill is-neutral">{count} {count === 1 ? 'product' : 'products'}</span></li>
+                          return (
+                            <li key={category.id}>
+                              <strong>{category.name}</strong>
+                              <span className="admin-pill is-neutral">{count} {count === 1 ? 'product' : 'products'}</span>
+                              <button
+                                className="admin-icon-button admin-tooltip"
+                                type="button"
+                                aria-label={`Delete category ${category.name}`}
+                                data-tooltip={count ? 'Move its products first' : 'Delete category'}
+                                title={count ? 'Move its products first' : 'Delete category'}
+                                disabled={busyAction === `delete-category-${category.id}`}
+                                onClick={() => void handleDeleteCategory(category, count)}
+                              ><FiTrash2 aria-hidden="true" /></button>
+                            </li>
+                          )
                         })}
                         {untracked.map((type) => {
                           const count = counts.get(`type:${type.toLowerCase()}`) ?? 0

@@ -435,6 +435,8 @@ const emptyCheckoutDetails: CheckoutDetails = {
   instructions: '',
 }
 
+const catalogChangedKey = 'sayara-catalog-changed'
+
 function App() {
   const storeSlug =
     import.meta.env.VITE_STORE_SLUG || (import.meta.env.DEV ? 'sayara-local-test' : '')
@@ -491,6 +493,14 @@ function App() {
   const [productsLoading, setProductsLoading] = useState(true)
   const [productError, setProductError] = useState('')
   const [catalogReloadTick, setCatalogReloadTick] = useState(0)
+  useEffect(() => {
+    // An admin save in another tab of this browser reloads the shop here too.
+    const reloadOnAdminChange = (event: StorageEvent) => {
+      if (event.key === catalogChangedKey) setCatalogReloadTick((tick) => tick + 1)
+    }
+    window.addEventListener('storage', reloadOnAdminChange)
+    return () => window.removeEventListener('storage', reloadOnAdminChange)
+  }, [])
   // Which reload the shown prices come from, so checkout waits for fresh prices after a change.
   const [catalogLoadedTick, setCatalogLoadedTick] = useState(-1)
   const [selectedCategory, setSelectedCategory] = useState(
@@ -3895,7 +3905,10 @@ function App() {
                     storeSlug={storeSlug}
                     publicStore={store}
                     onNavigate={handleNavigation}
-                    onCatalogChanged={() => setCatalogReloadTick((tick) => tick + 1)}
+                    onCatalogChanged={() => {
+                      setCatalogReloadTick((tick) => tick + 1)
+                      try { window.localStorage.setItem(catalogChangedKey, String(Date.now())) } catch { /* private mode */ }
+                    }}
                     onStoreChanged={setStore}
                   />
                 </Suspense>
