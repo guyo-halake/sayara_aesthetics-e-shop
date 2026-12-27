@@ -29,6 +29,7 @@ import {
   FiSearch,
   FiSettings,
   FiStar,
+  FiZap,
   FiShoppingBag,
   FiSun,
   FiTrash2,
@@ -40,6 +41,7 @@ import { AdminAddAdmin } from './AdminAddAdmin'
 import { AdminMessages } from './AdminMessages'
 import { AdminSkeleton, Celebration, EmptyState, Sparkline, useConfirmDialog, useToasts } from './AdminUi'
 import { chicAssets } from '../lib/chic'
+import { askOdin } from '../lib/odin'
 import { FaWhatsapp } from 'react-icons/fa'
 import { disablePush, enablePush, getPushState, type PushState } from '../lib/adminPush'
 import { supabase, supabaseConfigurationError } from '../lib/supabase'
@@ -376,6 +378,7 @@ export function AdminPage({
   const [newSupplierPhone, setNewSupplierPhone] = useState('')
   const [newSupplierEmail, setNewSupplierEmail] = useState('')
   const [newProductFiles, setNewProductFiles] = useState<File[]>([])
+  const [odinBusy, setOdinBusy] = useState<'' | 'new' | 'edit'>('')
   const [editingProductFiles, setEditingProductFiles] = useState<File[]>([])
   const [editingProductDiscount, setEditingProductDiscount] = useState('0')
   const [categoryManagerOpen, setCategoryManagerOpen] = useState(false)
@@ -1146,6 +1149,43 @@ export function AdminPage({
       setErrorMessage(`Category was not deleted: ${getErrorText(err)}`)
     } finally {
       setBusyAction('')
+    }
+  }
+
+  const findCategory = (name: string) =>
+    productCategories.find((category) => category.name.trim().toLowerCase() === name.trim().toLowerCase())
+
+  /** Odin AI drafts the name, description and category from the photos; the admin checks it before saving. */
+  const writeWithOdin = async (target: 'new' | 'edit') => {
+    if (!adminStore || odinBusy) return
+    setOdinBusy(target)
+    setErrorMessage('')
+    try {
+      const draft = await askOdin({
+        storeId: adminStore.id,
+        files: target === 'new' ? newProductFiles : editingProductFiles,
+        imageUrl: target === 'edit' ? editingProduct?.image_url : null,
+        name: target === 'new' ? newProductName : editingProduct?.name,
+        categories: productCategories.map((category) => category.name),
+      })
+      const category = findCategory(draft.category)
+      if (target === 'new') {
+        setNewProductName(draft.name)
+        setNewProductDesc(draft.description)
+        if (category) setNewProductCategoryId(category.id)
+      } else {
+        setEditingProduct((current) => current && {
+          ...current,
+          name: draft.name,
+          description: draft.description,
+          ...(category ? { category_id: category.id, product_type: category.name } : {}),
+        })
+      }
+      announce('Odin wrote a draft. Check it, change anything you like, then save.')
+    } catch (err) {
+      setErrorMessage(getErrorText(err))
+    } finally {
+      setOdinBusy('')
     }
   }
 
@@ -3876,6 +3916,13 @@ export function AdminPage({
                       />
                       <small>{newProductFiles.map((file) => file.name).join(' · ') || 'Choose the main image first, followed by up to four gallery images.'}</small>
                     </label>
+                    <div className="admin-field-full admin-odin">
+                      <button className="btn btn-secondary admin-odin-button" type="button" disabled={odinBusy !== ''} onClick={() => void writeWithOdin('new')}>
+                        <FiZap aria-hidden="true" />
+                        {odinBusy === 'new' ? 'Odin is writing…' : 'Write with Odin AI'}
+                      </button>
+                      <small>Odin looks at the photo and drafts the name, description and category. Check it before saving.</small>
+                    </div>
                     <label className="admin-field admin-field-full">
                       <span>Description</span>
                       <textarea rows={4} value={newProductDesc} onChange={(event) => setNewProductDesc(event.target.value)} />
@@ -4027,6 +4074,13 @@ export function AdminPage({
                       <span>Supplier email</span>
                       <input type="email" value={editingProduct.supplier_email ?? ''} onChange={(event) => setEditingProduct({ ...editingProduct, supplier_email: event.target.value || null })} />
                     </label>
+                    <div className="admin-field-full admin-odin">
+                      <button className="btn btn-secondary admin-odin-button" type="button" disabled={odinBusy !== ''} onClick={() => void writeWithOdin('edit')}>
+                        <FiZap aria-hidden="true" />
+                        {odinBusy === 'edit' ? 'Odin is writing…' : 'Write with Odin AI'}
+                      </button>
+                      <small>Odin looks at the photo and drafts the name, description and category. Check it before saving.</small>
+                    </div>
                     <label className="admin-field admin-field-full">
                       <span>Description</span>
                       <textarea

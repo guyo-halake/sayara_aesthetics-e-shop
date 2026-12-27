@@ -2190,3 +2190,20 @@
 .admin-app-root .admin-page .admin-category-list li .admin-pill {
   margin-left: auto;
 }
+
+/* Odin AI drafting button in the product windows. */
+.admin-app-root .admin-page .admin-odin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.2rem;
+}
+.admin-app-root .admin-page .admin-odin-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.admin-app-root .admin-page .admin-odin small {
+  flex: 1 1 20rem;
+  color: var(--a-muted, #6f5f63);
+}
